@@ -152,7 +152,7 @@ const GAMES_PS3 = [
   { n: "Resident Evil Revelations 2", t: "besar", img: "ps3-resident-evil-revelations-2.png" },
   { n: "Ride", t: "sedang", img: "ps3-ride.png" },
   { n: "Rio", t: "sedang", img: "ps3-rio.png" },
-  { n: "Sengoku Basara 4", t: "sedang", img: "ps3-sengoku-basara-4.png" },
+  { n: "Sengoku Basara 4", t: "besar", img: "ps3-sengoku-basara-4.png" },
   { n: "Silent Hill Downpour", t: "besar", img: "ps3-silent-hill-downpour.png" },
   { n: "Silent Hill Homecoming", t: "besar", img: "ps3-silent-hill-homecoming.png" },
   { n: "Siren Blood Curse", t: "sedang", img: "ps3-siren-blood-curse.png" },
