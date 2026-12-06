@@ -345,6 +345,7 @@ const GAMES = [
   { n: "Road Redemption", t: "sedang", img: "road-redemption.png" },
   { n: "Road Rage", t: "sedang", img: "road-rage.png" },
   { n: "Rocket League Ultimate Edition", t: "sedang", img: "rocket-league.png" },
+  { n: "Rubber Bandits", t: "kecil", img: "rubber-bandits.png" },
   { n: "Rumble Racing", t: "ps2", img: "rumble-racing.png" },
   { n: "RWBY Arrowfell", t: "sedang", img: "rwby-arrowfell.png" },
   { n: "Sackboy: A Big Adventure", t: "sedang", img: "sackboy-a-big-adventure.png" },
