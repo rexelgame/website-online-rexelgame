@@ -176,7 +176,7 @@ const GAMES_PS3 = [
   { n: "Tony Hawk's Pro Skater 5", t: "sedang", img: "ps3-tony-hawks-pro-skater-5.png" },
   { n: "Top Spin 4", t: "sedang", img: "ps3-top-spin-4.png" },
   { n: "Transformers The Game", t: "sedang", img: "ps3-transformers-the-game.png" },
-  { n: "Uncharted 2 Among Thieves", t: "sedang", img: "ps3-uncharted-2-among-thieves.png" },
+  { n: "Uncharted 2 Among Thieves", t: "besar", img: "ps3-uncharted-2-among-thieves.png" },
   { n: "Up", t: "sedang", img: "ps3-up.png" },
   { n: "Warriors Orochi 3 Ultimate", t: "sedang", img: "ps3-warriors-orochi-3-ultimate.png" },
   { n: "Watch Dogs", t: "sedang", img: "ps3-watch-dogs.png" },
