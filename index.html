@@ -9,7 +9,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root{
   --bg:#07070b; --surface:#101018; --surface2:#171722; --line:#2b2b3d;
@@ -146,6 +145,7 @@ textarea{resize:vertical;min-height:64px}
 .pay input{margin-top:4px;accent-color:var(--pink)}
 .pay label:has(input:checked){border-color:var(--pink)}
 .pay small{display:block;color:var(--muted)}
+.pay label.off{opacity:.45;cursor:not-allowed}
 .err{color:var(--danger);font-size:14px;margin:8px 0 0;min-height:1.2em}
 
 /* floating bar */
@@ -159,9 +159,20 @@ dialog{border:1px solid var(--pink);border-radius:18px;background:var(--surface)
 dialog::backdrop{background:rgba(0,0,0,.75)}
 .dlg{padding:20px;display:grid;gap:12px}
 .dlg h3{margin:0;font:700 22px var(--head)}
-.qrbox{background:#fff;border-radius:14px;padding:14px;display:flex;justify-content:center}
-.qrbox canvas,.qrbox img{max-width:100%;height:auto}
-.amount{text-align:center}
+.qrimg{background:#fff;border-radius:14px;padding:6px}
+.qrimg img{display:block;width:100%;max-height:68vh;object-fit:contain;border-radius:10px}
+a.btn{display:block;text-align:center;text-decoration:none}
+.banks{display:grid;gap:8px}
+.bank{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+.bank b{font:700 16px var(--head)}
+.bank .no{font:600 19px var(--head);letter-spacing:.04em;color:var(--green);word-break:break-all}
+.bank small{color:var(--muted)}
+.copy{border:1px solid var(--pink);background:transparent;color:var(--text);border-radius:10px;padding:8px 14px;font-weight:700;white-space:nowrap}
+.copy:hover{background:rgba(255,46,126,.2)}
+.copy.ok{background:var(--green);border-color:var(--green);color:#000}
+.amount .copy{margin-top:0}
+.amount{text-align:center;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 12px}
+.amount b{flex-basis:100%}
 .amount b{display:block;font:700 30px var(--head);color:var(--green)}
 .amount span{color:var(--muted);font-size:14px}
 .steps{margin:0;padding-left:20px;color:var(--muted);font-size:14px}
@@ -284,10 +295,13 @@ dialog::backdrop{background:rgba(0,0,0,.75)}
 
         <div class="pay" role="radiogroup" aria-label="Metode pembayaran">
           <label><input type="radio" name="pay" value="qris" checked>
-            <span><b>QRIS</b><small>Bayar langsung dari e-wallet atau m-banking. Nominal terisi otomatis.</small></span></label>
+            <span><b>QRIS</b><small id="qrisHint"></small></span></label>
+          <label><input type="radio" name="pay" value="transfer">
+            <span><b>Transfer bank atau DANA</b><small>BRI, Mandiri, BCA, SeaBank, atau DANA.</small></span></label>
           <label><input type="radio" name="pay" value="cash">
             <span><b>Bayar di toko</b><small>Cash saat ambil barang atau stik selesai diservice.</small></span></label>
         </div>
+        <div class="note" id="payWarn" hidden></div>
         <button class="btn big" id="checkout">Buat pesanan</button>
         <p class="err" id="err" role="alert"></p>
       </aside>
@@ -309,8 +323,15 @@ dialog::backdrop{background:rgba(0,0,0,.75)}
 /* ====================== PENGATURAN TOKO ====================== */
 const WA_NUMBER = "6285172447090";           // nomor WhatsApp admin (format 62...)
 const MERCHANT = "Rexel Games Toko Elektronik";
-// Isi QRIS statis milik toko (hasil baca dari QRIS yang dikirim)
-const QRIS_STATIC = "00020101021126690021ID.CO.BANKMANDIRI.WWW01189360000802025234230211720252342390303UMI51440014ID.CO.QRIS.WWW0215ID10264924100830303UMI5204573253033605802ID5925Rexel Games Toko Elektron6013Cianjur (Kab)61054321262070703A016304C8C9";
+// Rekening untuk transfer bank / DANA (sesuai lembar "Metode Pembayaran" toko)
+const BANKS = [
+  { nama: "BRI",     no: "408101041097533", an: "M RIVAN AL GHIFARI" },
+  { nama: "Mandiri", no: "1820017776428",   an: "M RIVAN AL GHIFARI" },
+  { nama: "BCA",     no: "1832938224",      an: "RIZKITA AULYA PUTRI" },
+  { nama: "SeaBank", no: "901468683366",    an: "RIZKITA AULYA PUTRI" },
+  { nama: "DANA",    no: "0895336467982",   an: "RIZKITA AULYA PUTRI" }
+];
+const QRIS_MAX = 500000;                      // QRIS hanya untuk total sampai nilai ini; di atasnya wajib transfer
 const PS2_PRICE = 3000;                       // harga semua game PS2 (per game)
 const PROMO = { tier: "sedang", per: 4, price: 100000 }; // 4 game sedang = 100K
 
@@ -533,9 +554,23 @@ function renderCart(){
     ${items.some(i => /^Game PS2:/.test(i.name)) ? `<div class="note">Game PS2: hardisk eksternal atau flashdisk yang sudah penuh wajib diformat, game tidak bisa dihapus satu per satu.</div>` : ""}` : "";
 }
 
+let prefPay = "qris";   // pilihan pelanggan; dialihkan otomatis ke transfer bila total melebihi batas QRIS
+function updatePay(){
+  const over = totals().total > QRIS_MAX;
+  const q = $("input[name=pay][value=qris]");
+  q.disabled = over;
+  q.closest("label").classList.toggle("off", over);
+  $("#qrisHint").textContent = "Scan dengan e-wallet atau m-banking, lalu isi nominal sesuai total. Berlaku untuk total sampai " + rp(QRIS_MAX) + ".";
+  const w = $("#payWarn");
+  w.hidden = !over;
+  w.innerHTML = over ? `<b>Perhatian:</b> total belanja di atas ${rp(QRIS_MAX)}, jadi pembayaran QRIS tidak tersedia. Silakan bayar dengan <b>transfer bank atau DANA</b> (atau bayar di toko).` : "";
+  const want = (over && prefPay === "qris") ? "transfer" : prefPay;
+  $("input[name=pay][value=" + want + "]").checked = true;
+}
 function refresh(){
   $$("[data-ctl]").forEach(el => { el.innerHTML = ctl(el.dataset.ctl); });
   renderCart();
+  updatePay();
   const T = totals();
   $("#tabDot").textContent = T.qty; $("#tabDot").classList.toggle("on", T.qty > 0);
   $("#barQty").textContent = T.qty + " item"; $("#barTotal").textContent = rp(T.total);
@@ -551,24 +586,6 @@ function show(tab){
   refresh(); window.scrollTo({ top: 0 });
 }
 
-/* ====================== QRIS DINAMIS ====================== */
-function crc16(s){
-  let c = 0xFFFF;
-  for (let i = 0; i < s.length; i++){
-    c ^= s.charCodeAt(i) << 8;
-    for (let j = 0; j < 8; j++) c = (c & 0x8000) ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF;
-  }
-  return c.toString(16).toUpperCase().padStart(4, "0");
-}
-function qrisDynamic(amount){
-  let body = QRIS_STATIC.slice(0, -8).replace("010211", "010212"); // statis -> dinamis, buang CRC lama
-  const a = String(Math.round(amount));
-  const tag54 = "54" + String(a.length).padStart(2, "0") + a;
-  const i = body.indexOf("5802ID");
-  body = body.slice(0, i) + tag54 + body.slice(i) + "6304";
-  return body + crc16(body);
-}
-
 /* ====================== CHECKOUT ====================== */
 function orderCode(){
   const d = new Date(), p = n => String(n).padStart(2, "0");
@@ -578,7 +595,7 @@ function buildMessage(o){
   const lines = o.items.map(i => `- ${i.name} x${i.qty} = ${rp(i.price*i.qty)}`).join("\n");
   return [
     `*PESANAN REXEL GAME*`, `Kode: ${o.code}`, `Nama: ${o.name}`, o.wa ? `WhatsApp: ${o.wa}` : "",
-    `Pembayaran: ${o.pay === "qris" ? "QRIS (bukti bayar saya lampirkan di chat ini)" : "Bayar di toko (cash)"}`,
+    `Pembayaran: ${{ qris: "QRIS (bukti bayar saya lampirkan di chat ini)", transfer: "Transfer bank/DANA (bukti transfer saya lampirkan di chat ini)", cash: "Bayar di toko (cash)" }[o.pay]}`,
     ``, lines, o.disc ? `Promo: -${rp(o.disc)}` : "", `*Total: ${rp(o.total)}*`,
     o.items.some(i => /^Game PS2:/.test(i.name)) ? `\nCatatan PS2: hardisk eksternal/flashdisk yang penuh wajib diformat.` : "",
     o.note ? `\nCatatan: ${o.note}` : ""
@@ -594,49 +611,73 @@ function checkout(){
   const name = $("#cName").value.trim();
   if (!name) { err.textContent = "Isi nama kamu dulu."; $("#cName").focus(); return; }
   const T = totals();
+  let pay = $("input[name=pay]:checked").value;
+  if (pay === "qris" && T.total > QRIS_MAX) { pay = "transfer"; updatePay(); }   // QRIS tidak berlaku di atas batas
   const o = { code: orderCode(), name, wa: $("#cWa").value.trim(), note: $("#cNote").value.trim(),
-    pay: $("input[name=pay]:checked").value, items: items.map(i => ({ name:i.name, price:i.price, qty:i.qty })),
+    pay, items: items.map(i => ({ name:i.name, price:i.price, qty:i.qty })),
     total: T.total, disc: T.disc };
   showPayment(o);
 }
+function copyText(text, btn){
+  const done = () => { const old = btn.textContent; btn.textContent = "Tersalin"; btn.classList.add("ok"); setTimeout(() => { btn.textContent = old; btn.classList.remove("ok"); }, 1500); };
+  const fallback = () => { const t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch(e) {} t.remove(); done(); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+}
 function showPayment(o){
   const body = $("#dlgBody");
-  const isQ = o.pay === "qris";
+  const title = { qris: "Bayar dengan QRIS", transfer: "Transfer bank atau DANA", cash: "Pesanan siap dikirim" }[o.pay];
+  const amountNote = { qris: "Isi nominal ini saat membayar", transfer: "Transfer sesuai nominal ini", cash: "Bayar cash di toko" }[o.pay];
+  const copyAmt = o.pay !== "cash" ? `<button class="copy" data-copy="${Math.round(o.total)}">Salin nominal</button>` : "";
+  let mid = "";
+  if (o.pay === "qris") {
+    mid = `<div class="qrimg"><img src="qris.png" alt="QRIS Rexel Games Toko Elektronik"></div>
+      <ol class="steps">
+        <li>Buka e-wallet atau m-banking, pilih Scan QRIS, lalu scan kode di atas.</li>
+        <li>Pastikan penerima <b>REXEL GAMES TOKO ELEKTRONIK</b>, lalu ketik nominal ${rp(o.total)}.</li>
+        <li>Setelah berhasil, tekan tombol hijau dan kirim bukti bayar ke WhatsApp admin.</li>
+      </ol>
+      <div class="note">Membayar dari HP yang sama? Tekan <b>Simpan gambar QRIS</b>, lalu di aplikasi pembayaran pilih gambar itu dari galeri.</div>
+      <a class="btn ghost" href="qris.png" download="QRIS-RexelGame.png">Simpan gambar QRIS</a>`;
+  } else if (o.pay === "transfer") {
+    mid = `${o.total > QRIS_MAX ? `<div class="note"><b>Perhatian:</b> belanja di atas ${rp(QRIS_MAX)} pembayarannya wajib lewat transfer bank atau DANA (QRIS tidak tersedia).</div>` : ""}
+      <div class="banks">${BANKS.map(b => `
+        <div class="bank"><div><b>${esc(b.nama)}</b><div class="no">${esc(b.no)}</div><small>a.n. ${esc(b.an)}</small></div>
+        <button class="copy" data-copy="${esc(b.no)}">Salin</button></div>`).join("")}</div>
+      <ol class="steps">
+        <li>Pilih salah satu rekening di atas dan transfer sebesar ${rp(o.total)}.</li>
+        <li>Setelah berhasil, tekan tombol hijau dan kirim bukti transfer ke WhatsApp admin.</li>
+      </ol>`;
+  } else {
+    mid = `<ol class="steps"><li>Tekan tombol hijau untuk mengirim pesanan ke WhatsApp admin.</li><li>Datang ke toko dan sebutkan kode pesanan.</li></ol>`;
+  }
   body.innerHTML = `
-    <h3>${isQ ? "Bayar dengan QRIS" : "Pesanan siap dikirim"}</h3>
+    <h3>${title}</h3>
     <div class="code">Kode pesanan ${o.code}</div>
-    <div class="amount"><b>${rp(o.total)}</b><span>${isQ ? "Nominal sudah terisi di QRIS" : "Bayar cash di toko"}</span></div>
-    ${isQ ? `<div class="qrbox" id="qrbox"></div>
-      <ol class="steps"><li>Buka e-wallet atau m-banking, pilih Scan QRIS.</li><li>Scan kode di atas dan cek nominal ${rp(o.total)}.</li><li>Setelah berhasil, tekan tombol hijau dan kirim bukti bayar ke WhatsApp admin.</li></ol>
-      <button class="btn ghost" id="dlQr">Simpan gambar QRIS</button>` :
-      `<ol class="steps"><li>Tekan tombol hijau untuk mengirim pesanan ke WhatsApp admin.</li><li>Datang ke toko dan sebutkan kode pesanan.</li></ol>`}
-    <button class="btn wa big" id="sendWa">${isQ ? "Saya sudah bayar, kirim bukti ke WhatsApp" : "Kirim pesanan ke WhatsApp"}</button>
+    <div class="amount"><b>${rp(o.total)}</b><span>${amountNote}</span>${copyAmt}</div>
+    ${mid}
+    <div class="note" id="sentNote" hidden>Pesanan sudah dikirim dan keranjang sudah dikosongkan. Kalau WhatsApp belum terbuka, tekan tombol hijau sekali lagi.</div>
+    <button class="btn wa big" id="sendWa">${o.pay !== "cash" ? "Saya sudah bayar, kirim bukti ke WhatsApp" : "Kirim pesanan ke WhatsApp"}</button>
     <button class="btn ghost" id="dlgDone">Selesai dan kosongkan pesanan</button>
     <button class="btn ghost" id="dlgClose">Kembali ke pesanan</button>
-    ${isQ ? `<small style="color:var(--muted)">Pesanan diproses setelah admin menerima bukti bayar dan memastikan dana masuk.</small>` : ""}`;
-  $("#sendWa").onclick = () => openWA(o);
+    ${o.pay !== "cash" ? `<small style="color:var(--muted)">Pesanan diproses setelah admin menerima bukti pembayaran dan memastikan dana masuk.</small>` : ""}`;
+  $$("[data-copy]", body).forEach(b => { b.onclick = () => copyText(b.dataset.copy, b); });
+  let sent = false;
+  $("#sendWa").onclick = () => {
+    openWA(o);
+    if (sent) return;
+    // Setelah pesanan terkirim: kosongkan keranjang otomatis supaya order berikutnya mulai dari nol
+    sent = true;
+    cart = {}; save();
+    $("#cNote").value = "";
+    refresh(); renderCatalog();
+    $("#sentNote").hidden = false;
+    $("#sendWa").textContent = "Kirim ulang ke WhatsApp";
+    $("#dlgDone").hidden = true;
+    $("#dlgClose").textContent = "Tutup";
+  };
   $("#dlgClose").onclick = () => $("#dlg").close();
   $("#dlgDone").onclick = () => { cart = {}; save(); $("#dlg").close(); refresh(); renderCatalog(); };
   $("#dlg").showModal();
-  if (isQ) drawQR(qrisDynamic(o.total), o);
-}
-function drawQR(text, o){
-  const box = $("#qrbox");
-  if (typeof QRCode === "undefined") { // fallback bila library QR gagal dimuat (offline)
-    box.innerHTML = `<img src="qris.png" alt="QRIS Rexel Games" style="max-width:100%">`;
-    $("#dlQr").onclick = () => { const a = document.createElement("a"); a.href = "qris.png"; a.download = "QRIS-RexelGame.png"; a.click(); };
-    box.insertAdjacentHTML("afterend", `<div class="note">QRIS dinamis tidak bisa dibuat (koneksi internet). Scan QRIS ini lalu ketik nominal ${rp(o.total)} secara manual.</div>`);
-    return;
-  }
-  new QRCode(box, { text, width: 260, height: 260, correctLevel: QRCode.CorrectLevel.M });
-  $("#dlQr").onclick = () => {
-    const src = $("canvas", box), pad = 30, c = document.createElement("canvas");
-    c.width = c.height = src.width + pad * 2;
-    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
-    x.drawImage(src, pad, pad);
-    const a = document.createElement("a"); a.href = c.toDataURL("image/png");
-    a.download = `QRIS-${o.code}.png`; a.click();
-  };
 }
 
 /* ====================== EVENT ====================== */
@@ -659,7 +700,10 @@ $("#q2").addEventListener("input", e => { query2 = e.target.value.trim().toLower
 $("#more2").onclick = () => { limit2 += 60; renderGames2(); };
 $("#checkout").onclick = checkout;
 $("#barGo").onclick = () => { show("order"); $("#cartPanel").scrollIntoView({ behavior: "smooth" }); };
-document.addEventListener("change", e => { if (e.target.id === "rPlat") fillTier(); });
+document.addEventListener("change", e => {
+  if (e.target.id === "rPlat") fillTier();
+  if (e.target.name === "pay") { prefPay = e.target.value; updatePay(); }
+});
 document.addEventListener("click", e => { if (e.target.id === "rAdd") addRequest(); });
 window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (["service","games","games3","games2","order"].includes(h)) show(h); });
 
