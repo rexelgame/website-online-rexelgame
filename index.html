@@ -159,6 +159,12 @@ dialog{border:1px solid var(--pink);border-radius:18px;background:var(--surface)
 dialog::backdrop{background:rgba(0,0,0,.75)}
 .dlg{padding:20px;display:grid;gap:12px}
 .dlg h3{margin:0;font:700 22px var(--head)}
+.qrbox{background:#fff;border-radius:14px;overflow:hidden}
+.qrbox canvas{display:block;margin:0 auto}
+details.alt{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface2)}
+details.alt summary{cursor:pointer;font-weight:700;font-size:14px}
+details.alt[open] summary{margin-bottom:10px}
+details.alt > * + *{margin-top:10px}
 .qrimg{background:#fff;border-radius:14px;padding:6px}
 .qrimg img{display:block;width:100%;max-height:68vh;object-fit:contain;border-radius:10px}
 a.btn{display:block;text-align:center;text-decoration:none}
@@ -316,6 +322,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 
+<script src="qr.js"></script>
 <script src="games.js"></script>
 <script src="games-ps3.js"></script>
 <script src="games-ps2.js"></script>
@@ -324,6 +331,8 @@ a.btn{display:block;text-align:center;text-decoration:none}
 const WA_NUMBER = "6285172447090";           // nomor WhatsApp admin (format 62...)
 const MERCHANT = "Rexel Games Toko Elektronik";
 // Rekening untuk transfer bank / DANA (sesuai lembar "Metode Pembayaran" toko)
+// QRIS statis milik toko (hasil baca dari QRIS yang dikirim). Dipakai untuk membuat QRIS dengan nominal otomatis.
+const QRIS_STATIC = "00020101021126690021ID.CO.BANKMANDIRI.WWW01189360000802025234230211720252342390303UMI51440014ID.CO.QRIS.WWW0215ID10264924100830303UMI5204573253033605802ID5925Rexel Games Toko Elektron6013Cianjur (Kab)61054321262070703A016304C8C9";
 const BANKS = [
   { nama: "BRI",     no: "408101041097533", an: "M RIVAN AL GHIFARI" },
   { nama: "Mandiri", no: "1820017776428",   an: "M RIVAN AL GHIFARI" },
@@ -560,7 +569,7 @@ function updatePay(){
   const q = $("input[name=pay][value=qris]");
   q.disabled = over;
   q.closest("label").classList.toggle("off", over);
-  $("#qrisHint").textContent = "Scan dengan e-wallet atau m-banking, lalu isi nominal sesuai total. Berlaku untuk total sampai " + rp(QRIS_MAX) + ".";
+  $("#qrisHint").textContent = "Scan dengan e-wallet atau m-banking, nominal terisi otomatis. Berlaku untuk total sampai " + rp(QRIS_MAX) + ".";
   const w = $("#payWarn");
   w.hidden = !over;
   w.innerHTML = over ? `<b>Perhatian:</b> total belanja di atas ${rp(QRIS_MAX)}, jadi pembayaran QRIS tidak tersedia. Silakan bayar dengan <b>transfer bank atau DANA</b> (atau bayar di toko).` : "";
@@ -584,6 +593,39 @@ function show(tab){
   $$("section.view").forEach(s => s.classList.toggle("on", s.id === "v-" + tab));
   if (location.hash !== "#" + tab) history.replaceState(null, "", "#" + tab);
   refresh(); window.scrollTo({ top: 0 });
+}
+
+/* ====================== QRIS NOMINAL OTOMATIS ====================== */
+function crc16(s){
+  let c = 0xFFFF;
+  for (let i = 0; i < s.length; i++){
+    c ^= s.charCodeAt(i) << 8;
+    for (let j = 0; j < 8; j++) c = (c & 0x8000) ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF;
+  }
+  return c.toString(16).toUpperCase().padStart(4, "0");
+}
+// Ubah QRIS statis -> dinamis: tandai "12" (sekali pakai), sisipkan nominal (tag 54), hitung ulang CRC
+function qrisDynamic(amount){
+  if (crc16(QRIS_STATIC.slice(0, -4)) !== QRIS_STATIC.slice(-4)) throw new Error("QRIS toko tidak valid");
+  let body = QRIS_STATIC.slice(0, -8).replace("010211", "010212");
+  const a = String(Math.round(amount));
+  const i = body.indexOf("5802ID");
+  if (i < 0) throw new Error("format QRIS tidak dikenali");
+  body = body.slice(0, i) + "54" + String(a.length).padStart(2, "0") + a + body.slice(i) + "6304";
+  return body + crc16(body);
+}
+function drawQr(canvas, text, availPx){
+  const qr = new QRCodeLib.QRCode(-1, QRCodeLib.QRErrorCorrectLevel.M);
+  qr.addData(text); qr.make();
+  const n = qr.getModuleCount(), q = 4, tot = n + q * 2;       // 4 modul area putih di sekeliling (quiet zone)
+  const dpr = window.devicePixelRatio || 1;
+  const cssMod = availPx / tot, px = Math.max(6, Math.ceil(cssMod * dpr));
+  canvas.width = canvas.height = tot * px;
+  canvas.style.width = canvas.style.height = (tot * cssMod) + "px";
+  const x = canvas.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0, 0, canvas.width, canvas.height);
+  x.fillStyle = "#000";
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) x.fillRect((c + q) * px, (r + q) * px, px, px);
 }
 
 /* ====================== CHECKOUT ====================== */
@@ -626,18 +668,24 @@ function copyText(text, btn){
 function showPayment(o){
   const body = $("#dlgBody");
   const title = { qris: "Bayar dengan QRIS", transfer: "Transfer bank atau DANA", cash: "Pesanan siap dikirim" }[o.pay];
-  const amountNote = { qris: "Isi nominal ini saat membayar", transfer: "Transfer sesuai nominal ini", cash: "Bayar cash di toko" }[o.pay];
-  const copyAmt = o.pay !== "cash" ? `<button class="copy" data-copy="${Math.round(o.total)}">Salin nominal</button>` : "";
+  const amountNote = { qris: "Nominal otomatis terisi saat QR di-scan", transfer: "Transfer sesuai nominal ini", cash: "Bayar cash di toko" }[o.pay];
+  const copyAmt = o.pay === "transfer" ? `<button class="copy" data-copy="${Math.round(o.total)}">Salin nominal</button>` : "";
   let mid = "";
   if (o.pay === "qris") {
-    mid = `<div class="qrimg"><img src="qris.png" alt="QRIS Rexel Games Toko Elektronik"></div>
+    mid = `<div class="qrbox" id="qrbox"><canvas id="qrCanvas" aria-label="QRIS dengan nominal ${rp(o.total)}"></canvas></div>
       <ol class="steps">
         <li>Buka e-wallet atau m-banking, pilih Scan QRIS, lalu scan kode di atas.</li>
-        <li>Pastikan penerima <b>REXEL GAMES TOKO ELEKTRONIK</b>, lalu ketik nominal ${rp(o.total)}.</li>
+        <li>Pastikan penerima <b>REXEL GAMES TOKO ELEKTRONIK</b> dan nominal yang muncul <b>${rp(o.total)}</b>, lalu bayar.</li>
         <li>Setelah berhasil, tekan tombol hijau dan kirim bukti bayar ke WhatsApp admin.</li>
       </ol>
-      <div class="note">Membayar dari HP yang sama? Tekan <b>Simpan gambar QRIS</b>, lalu di aplikasi pembayaran pilih gambar itu dari galeri.</div>
-      <a class="btn ghost" href="qris.png" download="QRIS-RexelGame.png">Simpan gambar QRIS</a>`;
+      <div class="note">Membayar dari HP yang sama? Tekan <b>Simpan gambar QR</b>, lalu di aplikasi pembayaran pilih gambar itu dari galeri.</div>
+      <button class="btn ghost" id="dlQr">Simpan gambar QR</button>
+      <details class="alt" id="qrAlt"><summary>QR di atas tidak bisa discan atau nominal tidak muncul?</summary>
+        <div>Pakai QRIS toko di bawah, lalu <b>ketik nominal ${rp(o.total)}</b> sendiri.</div>
+        <button class="copy" data-copy="${Math.round(o.total)}">Salin nominal</button>
+        <div class="qrimg"><img src="qris.png" alt="QRIS Rexel Games Toko Elektronik"></div>
+        <a class="btn ghost" href="qris.png" download="QRIS-RexelGame.png">Simpan gambar QRIS toko</a>
+      </details>`;
   } else if (o.pay === "transfer") {
     mid = `${o.total > QRIS_MAX ? `<div class="note"><b>Perhatian:</b> belanja di atas ${rp(QRIS_MAX)} pembayarannya wajib lewat transfer bank atau DANA (QRIS tidak tersedia).</div>` : ""}
       <div class="banks">${BANKS.map(b => `
@@ -678,6 +726,17 @@ function showPayment(o){
   $("#dlgClose").onclick = () => $("#dlg").close();
   $("#dlgDone").onclick = () => { cart = {}; save(); $("#dlg").close(); refresh(); renderCatalog(); };
   $("#dlg").showModal();
+  if (o.pay === "qris") {
+    try {
+      const box = $("#qrbox"), canvas = $("#qrCanvas");
+      drawQr(canvas, qrisDynamic(o.total), Math.min(box.clientWidth || 340, 380));
+      $("#dlQr").onclick = () => { const a = document.createElement("a"); a.href = canvas.toDataURL("image/png"); a.download = `QRIS-${o.code}-${Math.round(o.total)}.png`; a.click(); };
+    } catch (err) {   // bila QR otomatis gagal dibuat, tampilkan QRIS toko biasa
+      console.error(err);
+      $("#qrbox").innerHTML = `<div class="note" style="margin:0">QR otomatis tidak bisa dibuat. Gunakan QRIS toko di bawah dan ketik nominalnya sendiri.</div>`;
+      $("#dlQr").hidden = true; $("#qrAlt").open = true;
+    }
+  }
 }
 
 /* ====================== EVENT ====================== */
