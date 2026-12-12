@@ -168,7 +168,7 @@ const GAMES_PS3 = [
   { n: "The Amazing Spider-Man 1", t: "sedang", img: "ps3-the-amazing-spider-man-1.png" },
   { n: "The Amazing Spider-Man 2", t: "sedang", img: "ps3-the-amazing-spider-man-2.png" },
   { n: "Spider-Man 3", t: "sedang", img: "ps3-spider-man-3.png" },
-  { n: "Subways Surf", t: "sedang", img: "ps3-subways-surf.png" },
+  { n: "Subways Surf", t: "kecil", img: "ps3-subways-surf.png" },
   { n: "The Evil Within", t: "sedang", img: "ps3-the-evil-within.png" },
   { n: "The King of Fighters XII", t: "sedang", img: "ps3-the-king-of-fighters-xii.png" },
   { n: "The King of Fighters XIII", t: "sedang", img: "ps3-the-king-of-fighters-xiii.png" },
