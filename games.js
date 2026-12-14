@@ -399,7 +399,7 @@ const GAMES = [
   { n: "Terminator Resistance", t: "sedang", img: "terminator-resistance.png" },
   { n: "The Callisto Protocol", t: "sedang", img: "the-callisto-protocol.png" },
   { n: "The Crew 2", t: "besar", img: "the-crew-2.png" },
-  { n: "The Witcher 3", t: "besar", img: "the-witcher-3.png" },
+  { n: "The Witcher 3", t: "sedang", img: "the-witcher-3.png" },
   { n: "The Evil Within", t: "sedang", img: "the-evil-within.png" },
   { n: "The Evil Within 2 (Sub Indo)", t: "sedang", img: "the-evil-within-2.png" },
   { n: "The Karate Kid Street Rumble", t: "kecil", img: "the-karate-kid-street-rumble.png" },
