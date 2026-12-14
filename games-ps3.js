@@ -89,6 +89,7 @@ const GAMES_PS3 = [
   { n: "Grand Theft Auto 4", t: "sedang", img: "ps3-grand-theft-auto-4.png" },
   { n: "Grand Theft Auto V", t: "besar", img: "ps3-grand-theft-auto-v.png" },
   { n: "Grand Theft Auto 5 Mod Menu", t: "besar", img: "ps3-gta-5-mod.png" },
+  { n: "Grand Theft Auto 5 Mod Indonesia", t: "besar", img: "ps3-gta-5-mod-indonesia.png" },
   { n: "Grand Theft Auto San Andreas", t: "kecil", img: "ps3-gta-san-andreas.png" },
   { n: "Grand Theft Auto San Andreas Mod (Indo)", t: "kecil", img: "ps3-gta-san-andreas-mod-indo.png" },
   { n: "Grand Theft Auto Liberty City Mod", t: "sedang", img: "ps3-grand-theft-auto-liberty-city-mod.png" },
