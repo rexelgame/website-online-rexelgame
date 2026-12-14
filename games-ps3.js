@@ -91,6 +91,7 @@ const GAMES_PS3 = [
   { n: "GTA 5 Mod", t: "besar", img: "ps3-gta-5-mod.png" },
   { n: "GTA San Andreas", t: "kecil", img: "ps3-gta-san-andreas.png" },
   { n: "GTA San Andreas Mod (Indo)", t: "kecil", img: "ps3-gta-san-andreas-mod-indo.png" },
+  { n: "Grand Theft Auto Liberty City Mod", t: "sedang", img: "ps3-grand-theft-auto-liberty-city-mod.png" },
   { n: "Guitar Hero 3", t: "sedang", img: "ps3-guitar-hero-3.png" },
   { n: "Guitar Hero Aerosmith", t: "sedang", img: "ps3-guitar-hero-aerosmith.png" },
   { n: "Hitman Absolution Complete Edition", t: "sedang", img: "ps3-hitman-absolution-complete-edition.png" },
