@@ -55,6 +55,7 @@ const GAMES_PS3 = [
   { n: "COD MW 2", t: "sedang", img: "ps3-cod-mw-2.png" },
   { n: "COD MW 3", t: "sedang", img: "ps3-cod-mw-3.png" },
   { n: "Crysis 3", t: "sedang", img: "ps3-crysis-3.png" },
+  { n: "Cross Strike", t: "kecil", img: "ps3-cross-strike.png" },
   { n: "Dark Souls Prepare to Die Edition", t: "sedang", img: "ps3-dark-souls-prepare-to-die-edition.png" },
   { n: "Dead Island Riptide", t: "sedang", img: "ps3-dead-island-riptide.png" },
   { n: "Dead Rising 2", t: "sedang", img: "ps3-dead-rising-2.png" },
