@@ -181,6 +181,7 @@ const GAMES = [
   { n: "GRID Legends", t: "sedang", img: "grid-legends.png" },
   { n: "GRID Ultimate Edition", t: "sedang", img: "grid-ultimate-edition.png" },
   { n: "GTA 3 Definite Edition", t: "kecil", img: "gta-3.png" },
+  { n: "GTA 4 Definite Edition", t: "sedang", img: "gta-4.png" },
   { n: "GTA 5 Mod", t: "besar", img: "gta-5-mod.png" },
   { n: "GTA San Andreas", t: "sedang", img: "gta-san-andreas.png" },
   { n: "GTA V", t: "besar", img: "gta-v.png" },
