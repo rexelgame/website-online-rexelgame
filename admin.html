@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="logo.png" type="image/png">
+<title>Admin Stempel - Rexel Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07070b;--surface:#101018;--surface2:#171722;--line:#2b2b3d;--pink:#ff2e7e;--pink-d:#d41b63;--green:#b6ff2b;--text:#f3f3f8;--muted:#a0a0b8;--danger:#ff6b6b;
+  --head:"Chakra Petch","Segoe UI",system-ui,sans-serif;--body:"DM Sans","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.5 var(--body);padding:0 0 60px;
+  background-image:radial-gradient(900px 380px at 50% -120px,rgba(255,46,126,.22),transparent 70%)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}
+header.top h1{margin:0;font:700 22px var(--head)}
+header.top h1 i{font-style:normal;color:var(--pink)}
+h2{font:700 20px/1.2 var(--head);margin:26px 0 10px}
+.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:700;background:var(--pink);color:#fff}
+.btn:hover{background:var(--pink-d)}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--pink);background:transparent}
+.btn.ok{background:#1fb855}.btn.ok:hover{background:#18963f}
+.btn.warn{background:transparent;border:1px solid var(--danger);color:var(--danger)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+input,select{width:100%;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--text);font:inherit}
+label{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.err{color:var(--danger);font-size:14px;min-height:1.3em;margin:8px 0 0}
+.muted{color:var(--muted)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.bar .grow{flex:1}
+.login{max-width:380px;margin:40px auto}
+.ord{display:grid;gap:8px;margin-bottom:10px}
+.ord .row1{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ord b.code{font:700 17px var(--head)}
+.ord .tot{font:700 20px var(--head);color:var(--green)}
+.ord a{color:var(--green)}
+.tag{display:inline-block;background:rgba(255,46,126,.18);border:1px solid var(--pink);border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700;margin-right:6px}
+.ord details summary{cursor:pointer;color:var(--muted);font-size:14px}
+.ord details div{font-size:14px;margin-top:6px;color:var(--muted)}
+.act{display:flex;gap:8px;flex-wrap:wrap}
+.cust{display:grid;gap:10px;margin-bottom:8px}
+.cust .who small{display:block;color:var(--muted)}
+.cc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cell{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;background:var(--surface2)}
+.cell b{display:block;font:700 13px var(--head);color:var(--muted)}
+.cell .n{font:700 22px var(--head)}
+.cell .n.full{color:var(--green)}
+.cell .bt{display:flex;gap:6px;justify-content:center;margin-top:4px;flex-wrap:wrap}
+.cell .bt button{border:1px solid var(--pink);background:transparent;border-radius:8px;min-width:34px;height:32px;font-weight:700}
+.cell .bt button:hover{background:rgba(255,46,126,.2)}
+.cell .bt .claim{background:var(--green);border-color:var(--green);color:#000;padding:0 10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:var(--surface2);border:1px solid var(--green);color:var(--text);padding:10px 16px;border-radius:12px;z-index:50;display:none}
+.toast.show{display:block}
+.toast.bad{border-color:var(--danger)}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Admin Stempel <i>Rexel Game</i></h1>
+    <div class="bar" id="topbar" hidden>
+      <button class="btn ghost" id="reload">Muat ulang</button>
+      <button class="btn ghost" id="logout">Keluar</button>
+    </div>
+  </header>
+
+  <section class="login card" id="login">
+    <h2 style="margin-top:0">Masuk admin</h2>
+    <label for="pw">Password admin</label>
+    <input type="password" id="pw" autocomplete="current-password" placeholder="Password">
+    <button class="btn" id="go" style="width:100%;margin-top:12px">Masuk</button>
+    <p class="err" id="loginErr" role="alert"></p>
+  </section>
+
+  <main id="app" hidden>
+    <h2>Pesanan menunggu konfirmasi <span class="muted" id="nPend"></span></h2>
+    <p class="muted" style="margin:-4px 0 10px">Cek dulu bahwa pembayarannya sudah masuk di rekening atau e-wallet, baru tekan Konfirmasi. Stempel bertambah saat dikonfirmasi.</p>
+    <div id="pending"></div>
+
+    <h2>Pelanggan <span class="muted" id="nCust"></span></h2>
+    <input type="search" id="q" placeholder="Cari nama atau nomor...">
+    <div id="custs" style="margin-top:10px"></div>
+
+    <h2>Catat stempel manual</h2>
+    <p class="muted" style="margin:-4px 0 10px">Untuk pembelian langsung di toko atau koreksi. Pakai angka minus untuk mengurangi.</p>
+    <div class="card">
+      <div class="two">
+        <div><label for="mPhone">Nomor WhatsApp</label><input type="tel" id="mPhone" placeholder="08xxxxxxxxxx"></div>
+        <div><label for="mName">Nama (opsional)</label><input type="text" id="mName" placeholder="Nama pelanggan"></div>
+        <div><label for="mPlat">Konsol</label><select id="mPlat"><option value="ps4">PS4</option><option value="ps3">PS3</option><option value="ps2">PS2</option></select></div>
+        <div><label for="mDelta">Jumlah stempel</label><select id="mDelta"><option value="1">+1</option><option value="2">+2</option><option value="3">+3</option><option value="-1">-1</option></select></div>
+      </div>
+      <button class="btn" id="mSave" style="margin-top:12px">Simpan</button>
+      <p class="err" id="mErr" role="alert"></p>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script>
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rp = n => "Rp" + Math.round(n).toLocaleString("id-ID");
+const PN = { ps4: "PS4", ps3: "PS3", ps2: "PS2" };
+let PW = "", DATA = null, NEED = 10;
+try { PW = sessionStorage.getItem("rexel_admin_pw") || ""; } catch(e) {}
+
+const API_OK = typeof STAMP_API === "string" && STAMP_API.trim() !== "";
+
+async function api(body){
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await fetch(STAMP_API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ...body, pw: PW }), signal: ctl.signal });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || "Gagal");
+    return j;
+  } catch (e) {
+    throw new Error(e.name === "AbortError" ? "Server tidak merespons. Coba lagi." : (e.message === "Failed to fetch" ? "Tidak bisa terhubung ke server stempel." : e.message));
+  } finally { clearTimeout(t); }
+}
+function toast(msg, bad){ const t = $("#toast"); t.textContent = msg; t.className = "toast show" + (bad ? " bad" : ""); clearTimeout(toast._t); toast._t = setTimeout(() => t.className = "toast", 3200); }
+
+function show(loggedIn){ $("#login").hidden = loggedIn; $("#app").hidden = !loggedIn; $("#topbar").hidden = !loggedIn; }
+
+async function load(){
+  const j = await api({ a: "list" });
+  DATA = j; NEED = j.need || 10; render();
+}
+
+function render(){
+  const P = DATA.pending;
+  $("#nPend").textContent = P.length ? `(${P.length})` : "";
+  $("#pending").innerHTML = P.length ? P.map(o => `
+    <article class="card ord">
+      <div class="row1"><b class="code">${esc(o.code)}</b><span class="muted">${esc(o.time)}</span></div>
+      <div>${esc(o.name || "-")} &middot; <a href="https://wa.me/${esc(o.phone)}" target="_blank" rel="noopener">${esc(o.phone)}</a> &middot; bayar: ${esc(o.pay)}</div>
+      <div class="tot">${rp(o.total)}</div>
+      <div class="muted">Belanja game: PS4 ${rp(o.sums.ps4)} &middot; PS3 ${rp(o.sums.ps3)} &middot; PS2 ${rp(o.sums.ps2)}</div>
+      <div>Stempel yang didapat: ${["ps4","ps3","ps2"].filter(k => o.stamps[k] > 0).map(k => `<span class="tag">+${o.stamps[k]} ${PN[k]}</span>`).join("")}</div>
+      <details><summary>Rincian item</summary><div>${esc(o.items || "-")}</div></details>
+      <div class="act">
+        <button class="btn ok" data-ok="${esc(o.code)}">Konfirmasi: pembayaran sudah masuk</button>
+        <button class="btn warn" data-no="${esc(o.code)}">Batalkan</button>
+      </div>
+    </article>`).join("") : `<div class="empty">Tidak ada pesanan yang menunggu.</div>`;
+
+  const q = $("#q").value.trim().toLowerCase();
+  const C = DATA.customers.filter(c => !q || c.phone.includes(q.replace(/\D/g, "") || "\u0000") || (c.name || "").toLowerCase().includes(q))
+    .sort((a, b) => (b.ps4 + b.ps3 + b.ps2) - (a.ps4 + a.ps3 + a.ps2));
+  $("#nCust").textContent = `(${DATA.customers.length})`;
+  $("#custs").innerHTML = C.length ? C.map(c => `
+    <div class="card cust"><div class="who"><b>${esc(c.name || "Tanpa nama")}</b><small>${esc(c.phone)}</small></div>
+      <div class="cc">${["ps4","ps3","ps2"].map(k => `
+        <div class="cell"><b>${PN[k]}</b><div class="n ${c[k] >= NEED ? "full" : ""}">${c[k]}<span class="muted" style="font-size:13px">/${NEED}</span></div>
+          <div class="bt"><button data-adj="${esc(c.phone)}|${k}|-1" aria-label="Kurangi ${PN[k]}">-</button><button data-adj="${esc(c.phone)}|${k}|1" aria-label="Tambah ${PN[k]}">+</button>
+          ${c[k] >= NEED ? `<button class="claim" data-claim="${esc(c.phone)}|${k}">Klaim</button>` : ""}</div></div>`).join("")}
+      </div></div>`).join("") : `<div class="empty">Belum ada pelanggan.</div>`;
+}
+
+// tombol dengan dua kali tekan agar tidak salah pencet
+function twoTap(btn, label, run){
+  if (btn.dataset.armed) { clearTimeout(btn._t); delete btn.dataset.armed; run(); return; }
+  btn.dataset.armed = "1"; const old = btn.textContent; btn.textContent = label;
+  btn._t = setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 4000);
+}
+async function act(fn, okMsg){
+  try { await fn(); toast(okMsg); await load(); } catch (e) { toast(e.message, true); }
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  if (d.ok) return twoTap(b, "Yakin? Tekan lagi", () => act(() => api({ a: "confirm", code: d.ok }), "Pesanan dikonfirmasi, stempel bertambah"));
+  if (d.no) return twoTap(b, "Yakin batalkan?", () => act(() => api({ a: "cancel", code: d.no }), "Pesanan dibatalkan"));
+  if (d.adj) { const [phone, plat, delta] = d.adj.split("|"); return act(() => api({ a: "adjust", phone, plat, delta: Number(delta) }), `Stempel ${PN[plat]} ${delta > 0 ? "ditambah" : "dikurangi"}`); }
+  if (d.claim) { const [phone, plat] = d.claim.split("|"); return twoTap(b, "Klaim 1 game? Tekan lagi", () => act(() => api({ a: "claim", phone, plat }), `Klaim ${PN[plat]} dicatat, stempel dikurangi ${NEED}`)); }
+});
+
+$("#q").addEventListener("input", () => DATA && render());
+$("#reload").onclick = () => act(load, "Data diperbarui");
+$("#logout").onclick = () => { PW = ""; try { sessionStorage.removeItem("rexel_admin_pw"); } catch(e) {} DATA = null; show(false); $("#pw").value = ""; };
+$("#pw").addEventListener("keydown", e => { if (e.key === "Enter") $("#go").click(); });
+$("#go").onclick = async () => {
+  const err = $("#loginErr"); err.textContent = "";
+  if (!API_OK) { err.textContent = "STAMP_API belum diisi di config.js."; return; }
+  PW = $("#pw").value;
+  if (!PW) { err.textContent = "Isi password dulu."; return; }
+  const btn = $("#go"); btn.disabled = true;
+  try { await load(); try { sessionStorage.setItem("rexel_admin_pw", PW); } catch(e) {} show(true); }
+  catch (e) { PW = ""; err.textContent = e.message; }
+  finally { btn.disabled = false; }
+};
+$("#mSave").onclick = async () => {
+  const err = $("#mErr"); err.textContent = "";
+  try {
+    await api({ a: "adjust", phone: $("#mPhone").value, name: $("#mName").value, plat: $("#mPlat").value, delta: Number($("#mDelta").value) });
+    toast("Stempel dicatat"); $("#mPhone").value = ""; $("#mName").value = ""; await load();
+  } catch (e) { err.textContent = e.message; }
+};
+
+// masuk otomatis bila sesi masih tersimpan di tab ini
+if (!API_OK) { $("#loginErr").textContent = "STAMP_API belum diisi di config.js."; }
+else if (PW) { load().then(() => show(true)).catch(() => { PW = ""; show(false); }); }
+</script>
+</body>
+</html>
