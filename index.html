@@ -148,6 +148,36 @@ textarea{resize:vertical;min-height:64px}
 .pay label.off{opacity:.45;cursor:not-allowed}
 .err{color:var(--danger);font-size:14px;margin:8px 0 0;min-height:1.2em}
 
+/* promo stempel */
+.promo-banner{display:block;width:100%;max-width:640px;margin:0 0 14px;padding:11px 14px;text-align:left;border:1px dashed var(--green);border-radius:12px;background:rgba(182,255,43,.06);color:var(--text);font-size:14px;line-height:1.45}
+.promo-banner b{color:var(--green)}
+.promo-banner u{color:var(--green);text-underline-offset:3px;white-space:nowrap}
+.promo-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-bottom:16px}
+.stamp-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stamp-card header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stamp-card h3{margin:0;font:700 20px var(--head)}
+.stamp-card .min{border:1px solid var(--pink);color:var(--pink);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.stamp-card p{margin:8px 0 0;font-size:14px;color:var(--muted)}
+.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0 6px}
+.slot{aspect-ratio:1;border:2px dashed var(--line);border-radius:50%;display:grid;place-items:center;color:var(--muted);font:600 15px var(--head)}
+.stamp-card .reward{color:var(--green);font-weight:700}
+.rules{margin:0 0 16px;padding-left:20px;color:var(--muted);font-size:14px;display:grid;gap:6px}
+.rules b{color:var(--text)}
+.stampbox{margin-top:12px;border:1px solid var(--green);border-radius:12px;padding:10px 12px;background:rgba(182,255,43,.06)}
+.stampbox h4{margin:0 0 6px;font:700 15px var(--head);color:var(--green)}
+.stampbox .ln{font-size:14px;padding:3px 0;color:var(--muted)}
+.stampbox .ln.ok{color:var(--text)}
+.stampbox .ln b{color:var(--text)}
+.stampbox .ln.ok b{color:var(--green)}
+.stampcheck{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px;max-width:560px}
+.stampcheck label{display:block;margin:0 0 6px;color:var(--text);font-weight:700}
+.chkrow{display:flex;gap:8px}
+.chkrow input{flex:1;min-width:0}
+.stampcheck .err{margin:6px 0 0}
+.stampcheck .ok{color:var(--green);font-size:14px;margin:6px 0 0}
+.slot.on{background:var(--pink);border:2px solid var(--pink);color:#fff}
+.note.ok{border-color:#4a8a00;background:rgba(182,255,43,.08);color:#d7ff8a}
+
 /* floating bar */
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(7,7,11,.92);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:none}
 .bar.on{display:block}
@@ -216,11 +246,14 @@ a.btn{display:block;text-align:center;text-decoration:none}
   </a>
   <p class="tagline">Service stik, isi game PS2 / PS3 / PS4, stik dan aksesoris. Pilih yang kamu mau, pesan, lalu bayar dengan QRIS atau di toko.</p>
 
+  <button class="promo-banner" data-tab="promo"><b>Promo Stempel:</b> kumpulkan 10 stempel, dapat game gratis bebas pilih. <u>Lihat detail</u></button>
+
   <nav class="tabs" role="tablist" aria-label="Menu">
     <button class="tab" role="tab" data-tab="service" aria-selected="true">Service</button>
     <button class="tab" role="tab" data-tab="games" aria-selected="false"><span class="lg">List Game&nbsp;</span>PS4</button>
     <button class="tab" role="tab" data-tab="games3" aria-selected="false"><span class="lg">List Game&nbsp;</span>PS3</button>
     <button class="tab" role="tab" data-tab="games2" aria-selected="false"><span class="lg">List Game&nbsp;</span>PS2</button>
+    <button class="tab" role="tab" data-tab="promo" aria-selected="false">Promo</button>
     <button class="tab" role="tab" data-tab="order" aria-selected="false">Order <span class="dot" id="tabDot">0</span></button>
   </nav>
 
@@ -274,6 +307,20 @@ a.btn{display:block;text-align:center;text-decoration:none}
     <button class="btn ghost more" id="more2" hidden>Tampilkan lebih banyak</button>
   </section>
 
+  <!-- PROMO STEMPEL -->
+  <section class="view" id="v-promo">
+    <h2>Promo Stempel</h2>
+    <p class="sub">Belanja game, kumpulkan stempel, lalu tukar dengan game gratis.</p>
+    <div class="stampcheck" id="stampCheck" hidden>
+      <label for="chkPhone">Cek stempel kamu</label>
+      <div class="chkrow"><input type="tel" id="chkPhone" inputmode="tel" autocomplete="tel" placeholder="Nomor WhatsApp (08xxxxxxxxxx)"><button class="btn" id="chkBtn">Cek</button></div>
+      <p class="err" id="chkErr" role="alert"></p><p class="ok" id="chkOk"></p>
+    </div>
+    <div class="promo-grid" id="promoCards"></div>
+    <ol class="rules" id="promoRules"></ol>
+    <a class="btn wa big" id="claimWa" href="#" target="_blank" rel="noopener">Tanya atau klaim hadiah via WhatsApp</a>
+  </section>
+
   <!-- ORDER -->
   <section class="view" id="v-order">
     <h2>Order</h2>
@@ -285,6 +332,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
         <h3>Pesanan kamu</h3>
         <div id="cartLines"></div>
         <div id="cartTotals"></div>
+        <div id="stampBox"></div>
 
         <div style="margin-top:12px">
           <label for="cName">Nama</label>
@@ -323,6 +371,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 
 <script src="qr.js"></script>
+<script src="config.js"></script>
 <script src="games.js"></script>
 <script src="games-ps3.js"></script>
 <script src="games-ps2.js"></script>
@@ -340,6 +389,10 @@ const BANKS = [
   { nama: "SeaBank", no: "901468683366",    an: "RIZKITA AULYA PUTRI" },
   { nama: "DANA",    no: "0895336467982",   an: "RIZKITA AULYA PUTRI" }
 ];
+// Promo stempel: min. belanja game per transaksi untuk 1 stempel, dan jumlah stempel untuk 1 game gratis
+const STAMP = { need: 10, ps4: 250000, ps3: 150000, ps2: 50000 };
+const STAMP_ON = typeof STAMP_API === "string" && STAMP_API.trim() !== "";   // sistem stempel (Google Sheets) aktif bila config.js terisi
+const PLAT_NAME = { ps4: "PS4", ps3: "PS3", ps2: "PS2" };
 const QRIS_MAX = 500000;                      // QRIS hanya untuk total sampai nilai ini; di atasnya wajib transfer
 const PS2_PRICE = 3000;                       // harga semua game PS2 (per game)
 const PROMO = { tier: "sedang", per: 4, price: 100000 }; // 4 game sedang = 100K
@@ -389,19 +442,19 @@ function tierOf(g){
 }
 const GAME_LIST = (typeof GAMES !== "undefined" ? GAMES : []).map(g => {
   const t = tierOf(g), id = "g4-" + slug(g.n);
-  ITEMS[id] = { id, name: (t === "ps2" ? "Game PS2 di PS4: " : "Game PS4: ") + g.n, price: TIERS[t].ps4, tier: t, ps4: true };
+  ITEMS[id] = { id, name: (t === "ps2" ? "Game PS2 di PS4: " : "Game PS4: ") + g.n, price: TIERS[t].ps4, tier: t, ps4: true, plat: "ps4" };
   return { ...g, id, tier: t, price: TIERS[t].ps4 };
 });
 
 const GAME_LIST3 = (typeof GAMES_PS3 !== "undefined" ? GAMES_PS3 : []).map(g => {
   const t = TIERS[g.t] && !TIERS[g.t].only ? g.t : "sedang", id = "g3-" + slug(g.n);
-  ITEMS[id] = { id, name: "Game PS3: " + g.n, price: TIERS[t].ps3, tier: t, ps4: false };
+  ITEMS[id] = { id, name: "Game PS3: " + g.n, price: TIERS[t].ps3, tier: t, ps4: false, plat: "ps3" };
   return { ...g, id, tier: t, price: TIERS[t].ps3 };
 });
 
 const GAME_LIST2 = (typeof GAMES_PS2 !== "undefined" ? GAMES_PS2 : []).map(g => {
   const id = "g2-" + slug(g.n);
-  ITEMS[id] = { id, name: "Game PS2: " + g.n, price: PS2_PRICE, ps4: false };
+  ITEMS[id] = { id, name: "Game PS2: " + g.n, price: PS2_PRICE, ps4: false, plat: "ps2" };
   return { ...g, id, price: PS2_PRICE };
 });
 
@@ -510,6 +563,85 @@ function renderGames2(){
   $("#more2").hidden = list.length <= limit2;
 }
 
+/* ====================== PROMO STEMPEL ====================== */
+function normPhone(p){
+  let d = String(p || "").replace(/\D/g, "");
+  if (d.startsWith("0")) d = "62" + d.slice(1); else if (d.startsWith("8")) d = "62" + d;
+  return /^62\d{8,13}$/.test(d) ? d : "";
+}
+function savedPhone(){ try { return localStorage.getItem("rexel_phone") || ""; } catch(e) { return ""; } }
+function savePhone(p){ try { localStorage.setItem("rexel_phone", p); } catch(e) {} }
+async function stampApi(body){
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 12000);
+  try {
+    const r = await fetch(STAMP_API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body), signal: ctl.signal });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || "Gagal");
+    return j;
+  } finally { clearTimeout(t); }
+}
+function platOf(i){
+  if (i.plat) return i.plat;
+  const n = i.name || "";
+  if (/^Game PS2 di PS4:/.test(n) || /^Game PS4:/.test(n)) return "ps4";
+  if (/^Game PS3:/.test(n)) return "ps3";
+  if (/^Game PS2:/.test(n)) return "ps2";
+  return null;
+}
+// Hitung stempel dari isi keranjang: hanya harga game per konsol (PS4 setelah diskon promo 4 game); stik, aksesoris, service, konsol tidak dihitung
+function stampInfo(){
+  const sums = { ps4: 0, ps3: 0, ps2: 0 };
+  Object.values(cart).forEach(i => { const k = platOf(i); if (k) sums[k] += i.price * i.qty; });
+  sums.ps4 -= totals().disc;
+  const rows = ["ps4","ps3","ps2"].filter(k => sums[k] > 0).map(k => ({ k, sum: sums[k], min: STAMP[k], got: sums[k] >= STAMP[k] }));
+  const earned = rows.filter(r => r.got).map(r => `1 stempel ${PLAT_NAME[r.k]}`);
+  return { rows, sums, text: earned.join(" dan ") };
+}
+function renderStamp(){
+  const st = stampInfo();
+  $("#stampBox").innerHTML = st.rows.length ? `<h4>Promo stempel</h4>` + st.rows.map(r => r.got
+    ? `<div class="ln ok"><b>${PLAT_NAME[r.k]}:</b> pesanan ini dapat 1 stempel</div>`
+    : `<div class="ln"><b>${PLAT_NAME[r.k]}:</b> ${rp(r.sum)} dari ${rp(r.min)}. Tambah ${rp(r.min - r.sum)} lagi untuk 1 stempel</div>`).join("")
+    + (STAMP_ON && st.text ? `<div class="ln ok">Isi nomor WhatsApp di bawah supaya stempel tercatat otomatis.</div>` : "")
+    + `<div class="ln">Stempel dicatat admin setelah pembayaran dikonfirmasi.</div>` : "";
+}
+let stampCounts = null, autoChecked = false;
+function renderPromo(){
+  const c = stampCounts;
+  $("#promoCards").innerHTML = ["ps4","ps3","ps2"].map(k => {
+    const n = c ? c[k] : null;
+    const reward = n === null ? `${STAMP.need} stempel = 1 game ${PLAT_NAME[k]} gratis, bebas request pilih sendiri.`
+      : n >= STAMP.need ? `Selamat! ${Math.floor(n / STAMP.need)} game ${PLAT_NAME[k]} gratis siap diklaim. Hubungi admin lewat WhatsApp.`
+      : `${n} dari ${STAMP.need} stempel. Kurang ${STAMP.need - n} lagi untuk 1 game ${PLAT_NAME[k]} gratis.`;
+    return `<article class="stamp-card">
+    <header><h3>Kartu Stempel ${PLAT_NAME[k]}</h3><span class="min">Min. ${rp(STAMP[k])}</span></header>
+    <p>Belanja game ${PLAT_NAME[k]} minimal <b>${rp(STAMP[k])}</b> dalam satu transaksi = <b>1 stempel</b>.</p>
+    <div class="slots">${Array.from({ length: STAMP.need }, (_, i) => `<span class="slot${n !== null && i < n ? " on" : ""}">${i + 1}</span>`).join("")}</div>
+    <p class="reward">${reward}</p></article>`; }).join("");
+  $("#promoRules").innerHTML = [
+    `Stempel dihitung per transaksi dari total harga <b>game</b> di tiap konsol (PS4 setelah diskon promo). Stik, aksesoris, service, dan konsol tidak dihitung.`,
+    `Kartu stempel PS4, PS3, dan PS2 terpisah. Kumpulkan ${STAMP.need} stempel di satu kartu untuk menukar dengan 1 game gratis dari konsol yang sama.`,
+    `Stempel bertambah setelah admin memastikan pembayaran masuk.${STAMP_ON ? " Isi nomor WhatsApp saat order, lalu cek stempel kamu di sini dengan nomor yang sama." : ""}`,
+    `Untuk klaim hadiah, hubungi admin lewat WhatsApp.`
+  ].map(t => `<li>${t}</li>`).join("");
+  const ph = savedPhone();
+  $("#claimWa").href = `https://wa.me/${WA_NUMBER}?text=` + encodeURIComponent("Halo admin Rexel Game, saya mau tanya atau klaim hadiah promo stempel." + (ph ? ` Nomor saya: ${ph}` : ""));
+}
+async function checkStamps(){
+  const err = $("#chkErr"), ok = $("#chkOk"); err.textContent = ""; ok.textContent = "";
+  const phone = normPhone($("#chkPhone").value);
+  if (!phone) { err.textContent = "Nomor WhatsApp tidak valid. Contoh: 081234567890"; return; }
+  const btn = $("#chkBtn"); btn.disabled = true; btn.textContent = "Mengecek...";
+  try {
+    const r = await stampApi({ a: "check", phone });
+    stampCounts = { ps4: r.ps4, ps3: r.ps3, ps2: r.ps2 };
+    savePhone(phone); $("#cWa").value = $("#cWa").value || phone;
+    ok.textContent = "Stempel untuk nomor " + phone.slice(0, 4) + "xxxx" + phone.slice(-3);
+    renderPromo();
+  } catch (e) { err.textContent = "Belum bisa mengecek stempel (koneksi atau server bermasalah). Coba lagi sebentar."; }
+  finally { btn.disabled = false; btn.textContent = "Cek"; }
+}
+
 /* ====================== RENDER: ORDER ====================== */
 function renderCatalog(){
   const cats = PRODUCTS.map(c => `<div class="cat"><h3>${c.cat}</h3><div class="rows">
@@ -544,7 +676,7 @@ function addRequest(){
   const id = "req-" + Date.now();
   const label = p === "ps2" ? "" : ` (${TIERS[t].label})`;
   cart[id] = { id, name: `Game ${p.toUpperCase()}: ${name}${label}`, price, qty: 1, note: "",
-    tier: t, ps4: p === "ps4" };
+    tier: t, ps4: p === "ps4", plat: p };
   $("#rName").value = ""; save(); refresh();
 }
 
@@ -579,6 +711,7 @@ function updatePay(){
 function refresh(){
   $$("[data-ctl]").forEach(el => { el.innerHTML = ctl(el.dataset.ctl); });
   renderCart();
+  renderStamp();
   updatePay();
   const T = totals();
   $("#tabDot").textContent = T.qty; $("#tabDot").classList.toggle("on", T.qty > 0);
@@ -593,6 +726,7 @@ function show(tab){
   $$("section.view").forEach(s => s.classList.toggle("on", s.id === "v-" + tab));
   if (location.hash !== "#" + tab) history.replaceState(null, "", "#" + tab);
   refresh(); window.scrollTo({ top: 0 });
+  if (tab === "promo" && STAMP_ON && !autoChecked && savedPhone()) { autoChecked = true; $("#chkPhone").value = savedPhone(); checkStamps(); }
 }
 
 /* ====================== QRIS NOMINAL OTOMATIS ====================== */
@@ -640,6 +774,7 @@ function buildMessage(o){
     `Pembayaran: ${{ qris: "QRIS (bukti bayar saya lampirkan di chat ini)", transfer: "Transfer bank/DANA (bukti transfer saya lampirkan di chat ini)", cash: "Bayar di toko (cash)" }[o.pay]}`,
     ``, lines, o.disc ? `Promo: -${rp(o.disc)}` : "", `*Total: ${rp(o.total)}*`,
     o.items.some(i => /^Game PS2:/.test(i.name)) ? `\nCatatan PS2: hardisk eksternal/flashdisk yang penuh wajib diformat.` : "",
+    o.stampText ? `\nPromo stempel: ${o.stampText} (dicatat setelah pembayaran dikonfirmasi admin)` : "",
     o.note ? `\nCatatan: ${o.note}` : ""
   ].filter(l => l !== "").join("\n");
 }
@@ -653,11 +788,14 @@ function checkout(){
   const name = $("#cName").value.trim();
   if (!name) { err.textContent = "Isi nama kamu dulu."; $("#cName").focus(); return; }
   const T = totals();
+  const stInfo = stampInfo(), phone = normPhone($("#cWa").value);
+  if (STAMP_ON && stInfo.text && !phone) { err.textContent = "Isi nomor WhatsApp kamu (08xxxxxxxxxx) supaya stempel promo tercatat."; $("#cWa").focus(); return; }
+  if (phone) savePhone(phone);
   let pay = $("input[name=pay]:checked").value;
   if (pay === "qris" && T.total > QRIS_MAX) { pay = "transfer"; updatePay(); }   // QRIS tidak berlaku di atas batas
   const o = { code: orderCode(), name, wa: $("#cWa").value.trim(), note: $("#cNote").value.trim(),
     pay, items: items.map(i => ({ name:i.name, price:i.price, qty:i.qty })),
-    total: T.total, disc: T.disc };
+    total: T.total, disc: T.disc, stampText: stInfo.text, sums: stInfo.sums, phone };
   showPayment(o);
 }
 function copyText(text, btn){
@@ -702,7 +840,9 @@ function showPayment(o){
     <h3>${title}</h3>
     <div class="code">Kode pesanan ${o.code}</div>
     <div class="amount"><b>${rp(o.total)}</b><span>${amountNote}</span>${copyAmt}</div>
+    ${o.stampText ? `<div class="note ok"><b>Promo stempel:</b> pesanan ini mendapat ${o.stampText}. Stempel dicatat admin setelah pembayaran dikonfirmasi.</div>` : ""}
     ${mid}
+    <div class="note ok" id="stampStatus" hidden></div>
     <div class="note" id="sentNote" hidden>Pesanan sudah dikirim dan keranjang sudah dikosongkan. Kalau WhatsApp belum terbuka, tekan tombol hijau sekali lagi.</div>
     <button class="btn wa big" id="sendWa">${o.pay !== "cash" ? "Saya sudah bayar, kirim bukti ke WhatsApp" : "Kirim pesanan ke WhatsApp"}</button>
     <button class="btn ghost" id="dlgDone">Selesai dan kosongkan pesanan</button>
@@ -719,6 +859,13 @@ function showPayment(o){
     $("#cNote").value = "";
     refresh(); renderCatalog();
     $("#sentNote").hidden = false;
+    if (STAMP_ON && o.stampText && o.phone) {   // catat pesanan ke sistem stempel; admin yang mengonfirmasi setelah pembayaran masuk
+      const el = $("#stampStatus"); el.hidden = false; el.textContent = "Mencatat stempel ke sistem...";
+      stampApi({ a: "order", code: o.code, phone: o.phone, name: o.name, total: o.total, sums: o.sums, pay: o.pay,
+        items: o.items.map(i => `${i.name} x${i.qty}`).join("; ") })
+        .then(r => { el.textContent = r.recorded ? "Stempel sudah tercatat. Stempel bertambah setelah admin mengonfirmasi pembayaran." : "Pesanan ini belum memenuhi syarat stempel."; })
+        .catch(() => { el.textContent = "Stempel belum bisa tercatat otomatis (koneksi bermasalah). Admin akan mencatatnya manual dari pesan WhatsApp kamu."; });
+    }
     $("#sendWa").textContent = "Kirim ulang ke WhatsApp";
     $("#dlgDone").hidden = true;
     $("#dlgClose").textContent = "Tutup";
@@ -757,6 +904,8 @@ $("#q3").addEventListener("input", e => { query3 = e.target.value.trim().toLower
 $("#more3").onclick = () => { limit3 += 60; renderGames3(); };
 $("#q2").addEventListener("input", e => { query2 = e.target.value.trim().toLowerCase(); limit2 = 60; renderGames2(); });
 $("#more2").onclick = () => { limit2 += 60; renderGames2(); };
+$("#chkBtn").onclick = checkStamps;
+$("#chkPhone").addEventListener("keydown", e => { if (e.key === "Enter") checkStamps(); });
 $("#checkout").onclick = checkout;
 $("#barGo").onclick = () => { show("order"); $("#cartPanel").scrollIntoView({ behavior: "smooth" }); };
 document.addEventListener("change", e => {
@@ -764,12 +913,13 @@ document.addEventListener("change", e => {
   if (e.target.name === "pay") { prefPay = e.target.value; updatePay(); }
 });
 document.addEventListener("click", e => { if (e.target.id === "rAdd") addRequest(); });
-window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (["service","games","games3","games2","order"].includes(h)) show(h); });
+window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (["service","games","games3","games2","promo","order"].includes(h)) show(h); });
 
 /* ====================== MULAI ====================== */
-renderService(); renderTiers(); renderGames(); renderTiers3(); renderGames3(); renderTiers2(); renderGames2(); renderCatalog();
+renderService(); renderTiers(); renderGames(); renderTiers3(); renderGames3(); renderTiers2(); renderGames2(); renderPromo(); renderCatalog();
+if (STAMP_ON) { $("#stampCheck").hidden = false; if (savedPhone()) { $("#chkPhone").value = savedPhone(); $("#cWa").value = savedPhone(); } }
 const h0 = location.hash.slice(1);
-show(["service","games","games3","games2","order"].includes(h0) ? h0 : "service");
+show(["service","games","games3","games2","promo","order"].includes(h0) ? h0 : "service");
 </script>
 </body>
 </html>
