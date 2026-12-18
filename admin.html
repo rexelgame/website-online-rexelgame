@@ -114,7 +114,7 @@ const $ = (s, r=document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rp = n => "Rp" + Math.round(n).toLocaleString("id-ID");
 const PN = { ps4: "PS4", ps3: "PS3", ps2: "PS2" };
-let PW = "", DATA = null, NEED = 10;
+let PW = "", DATA = null, NEED = 10, REWARD = 3;
 try { PW = sessionStorage.getItem("rexel_admin_pw") || ""; } catch(e) {}
 
 const API_OK = typeof STAMP_API === "string" && STAMP_API.trim() !== "";
@@ -136,7 +136,7 @@ function show(loggedIn){ $("#login").hidden = loggedIn; $("#app").hidden = !logg
 
 async function load(){
   const j = await api({ a: "list" });
-  DATA = j; NEED = j.need || 10; render();
+  DATA = j; NEED = j.need || 10; REWARD = j.reward || 3; render();
 }
 
 function render(){
@@ -185,7 +185,7 @@ document.addEventListener("click", e => {
   if (d.ok) return twoTap(b, "Yakin? Tekan lagi", () => act(() => api({ a: "confirm", code: d.ok }), "Pesanan dikonfirmasi, stempel bertambah"));
   if (d.no) return twoTap(b, "Yakin batalkan?", () => act(() => api({ a: "cancel", code: d.no }), "Pesanan dibatalkan"));
   if (d.adj) { const [phone, plat, delta] = d.adj.split("|"); return act(() => api({ a: "adjust", phone, plat, delta: Number(delta) }), `Stempel ${PN[plat]} ${delta > 0 ? "ditambah" : "dikurangi"}`); }
-  if (d.claim) { const [phone, plat] = d.claim.split("|"); return twoTap(b, "Klaim 1 game? Tekan lagi", () => act(() => api({ a: "claim", phone, plat }), `Klaim ${PN[plat]} dicatat, stempel dikurangi ${NEED}`)); }
+  if (d.claim) { const [phone, plat] = d.claim.split("|"); return twoTap(b, `Klaim ${REWARD} game? Tekan lagi`, () => act(() => api({ a: "claim", phone, plat }), `Klaim ${PN[plat]} dicatat: ${REWARD} game gratis, stempel dikurangi ${NEED}`)); }
 });
 
 $("#q").addEventListener("input", () => DATA && render());
