@@ -246,7 +246,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
   </a>
   <p class="tagline">Service stik, isi game PS2 / PS3 / PS4, stik dan aksesoris. Pilih yang kamu mau, pesan, lalu bayar dengan QRIS atau di toko.</p>
 
-  <button class="promo-banner" data-tab="promo"><b>Promo Stempel:</b> kumpulkan 10 stempel, dapat game gratis bebas pilih. <u>Lihat detail</u></button>
+  <button class="promo-banner" data-tab="promo"><b>Promo Stempel:</b> kumpulkan 10 stempel, dapat 3 game gratis bebas pilih. <u>Lihat detail</u></button>
 
   <nav class="tabs" role="tablist" aria-label="Menu">
     <button class="tab" role="tab" data-tab="service" aria-selected="true">Service</button>
@@ -310,7 +310,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
   <!-- PROMO STEMPEL -->
   <section class="view" id="v-promo">
     <h2>Promo Stempel</h2>
-    <p class="sub">Belanja game, kumpulkan stempel, lalu tukar dengan game gratis.</p>
+    <p class="sub">Belanja game, kumpulkan stempel, lalu tukar dengan 3 game gratis.</p>
     <div class="stampcheck" id="stampCheck" hidden>
       <label for="chkPhone">Cek stempel kamu</label>
       <div class="chkrow"><input type="tel" id="chkPhone" inputmode="tel" autocomplete="tel" placeholder="Nomor WhatsApp (08xxxxxxxxxx)"><button class="btn" id="chkBtn">Cek</button></div>
@@ -389,8 +389,8 @@ const BANKS = [
   { nama: "SeaBank", no: "901468683366",    an: "RIZKITA AULYA PUTRI" },
   { nama: "DANA",    no: "0895336467982",   an: "RIZKITA AULYA PUTRI" }
 ];
-// Promo stempel: min. belanja game per transaksi untuk 1 stempel, dan jumlah stempel untuk 1 game gratis
-const STAMP = { need: 10, ps4: 250000, ps3: 150000, ps2: 50000 };
+// Promo stempel: min. belanja game per transaksi untuk 1 stempel, dan jumlah stempel untuk klaim, dan jumlah game gratis per klaim
+const STAMP = { need: 10, reward: 3, ps4: 250000, ps3: 150000, ps2: 50000 };
 const STAMP_ON = typeof STAMP_API === "string" && STAMP_API.trim() !== "";   // sistem stempel (Google Sheets) aktif bila config.js terisi
 const PLAT_NAME = { ps4: "PS4", ps3: "PS3", ps2: "PS2" };
 const QRIS_MAX = 500000;                      // QRIS hanya untuk total sampai nilai ini; di atasnya wajib transfer
@@ -610,9 +610,9 @@ function renderPromo(){
   const c = stampCounts;
   $("#promoCards").innerHTML = ["ps4","ps3","ps2"].map(k => {
     const n = c ? c[k] : null;
-    const reward = n === null ? `${STAMP.need} stempel = 1 game ${PLAT_NAME[k]} gratis, bebas request pilih sendiri.`
-      : n >= STAMP.need ? `Selamat! ${Math.floor(n / STAMP.need)} game ${PLAT_NAME[k]} gratis siap diklaim. Hubungi admin lewat WhatsApp.`
-      : `${n} dari ${STAMP.need} stempel. Kurang ${STAMP.need - n} lagi untuk 1 game ${PLAT_NAME[k]} gratis.`;
+    const reward = n === null ? `${STAMP.need} stempel = ${STAMP.reward} game ${PLAT_NAME[k]} gratis, bebas request pilih sendiri.`
+      : n >= STAMP.need ? `Selamat! ${Math.floor(n / STAMP.need) * STAMP.reward} game ${PLAT_NAME[k]} gratis siap diklaim. Hubungi admin lewat WhatsApp.`
+      : `${n} dari ${STAMP.need} stempel. Kurang ${STAMP.need - n} lagi untuk ${STAMP.reward} game ${PLAT_NAME[k]} gratis.`;
     return `<article class="stamp-card">
     <header><h3>Kartu Stempel ${PLAT_NAME[k]}</h3><span class="min">Min. ${rp(STAMP[k])}</span></header>
     <p>Belanja game ${PLAT_NAME[k]} minimal <b>${rp(STAMP[k])}</b> dalam satu transaksi = <b>1 stempel</b>.</p>
@@ -620,7 +620,7 @@ function renderPromo(){
     <p class="reward">${reward}</p></article>`; }).join("");
   $("#promoRules").innerHTML = [
     `Stempel dihitung per transaksi dari total harga <b>game</b> di tiap konsol (PS4 setelah diskon promo). Stik, aksesoris, service, dan konsol tidak dihitung.`,
-    `Kartu stempel PS4, PS3, dan PS2 terpisah. Kumpulkan ${STAMP.need} stempel di satu kartu untuk menukar dengan 1 game gratis dari konsol yang sama.`,
+    `Kartu stempel PS4, PS3, dan PS2 terpisah. Kumpulkan ${STAMP.need} stempel di satu kartu untuk menukar dengan ${STAMP.reward} game gratis (bebas request) dari konsol yang sama.`,
     `Stempel bertambah setelah admin memastikan pembayaran masuk.${STAMP_ON ? " Isi nomor WhatsApp saat order, lalu cek stempel kamu di sini dengan nomor yang sama." : ""}`,
     `Untuk klaim hadiah, hubungi admin lewat WhatsApp.`
   ].map(t => `<li>${t}</li>`).join("");
