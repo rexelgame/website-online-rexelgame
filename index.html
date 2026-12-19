@@ -378,10 +378,10 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <script>
 /* ====================== PENGATURAN TOKO ====================== */
 const WA_NUMBER = "6285172447090";           // nomor WhatsApp admin (format 62...)
-const MERCHANT = "Rexel Games Toko Elektronik";
+const MERCHANT = "Rexel Game Sawah Gede - Gadget";
 // Rekening untuk transfer bank / DANA (sesuai lembar "Metode Pembayaran" toko)
 // QRIS statis milik toko (hasil baca dari QRIS yang dikirim). Dipakai untuk membuat QRIS dengan nominal otomatis.
-const QRIS_STATIC = "00020101021126690021ID.CO.BANKMANDIRI.WWW01189360000802025234230211720252342390303UMI51440014ID.CO.QRIS.WWW0215ID10264924100830303UMI5204573253033605802ID5925Rexel Games Toko Elektron6013Cianjur (Kab)61054321262070703A016304C8C9";
+const QRIS_STATIC = "00020101021126610016ID.CO.SHOPEE.WWW01189360091800235780600208235780600303UMI51440014ID.CO.QRIS.WWW0215ID10265790459920303UMI5204481253033605802ID5921Rexel Game Sawah gede6007CIANJUR61054321262070703A016304CC30";
 const BANKS = [
   { nama: "BRI",     no: "408101041097533", an: "M RIVAN AL GHIFARI" },
   { nama: "Mandiri", no: "1820017776428",   an: "M RIVAN AL GHIFARI" },
@@ -813,7 +813,7 @@ function showPayment(o){
     mid = `<div class="qrbox" id="qrbox"><canvas id="qrCanvas" aria-label="QRIS dengan nominal ${rp(o.total)}"></canvas></div>
       <ol class="steps">
         <li>Buka e-wallet atau m-banking, pilih Scan QRIS, lalu scan kode di atas.</li>
-        <li>Pastikan penerima <b>REXEL GAMES TOKO ELEKTRONIK</b> dan nominal yang muncul <b>${rp(o.total)}</b>, lalu bayar.</li>
+        <li>Pastikan penerima <b>REXEL GAME SAWAH GEDE - GADGET</b> dan nominal yang muncul <b>${rp(o.total)}</b>, lalu bayar.</li>
         <li>Setelah berhasil, tekan tombol hijau dan kirim bukti bayar ke WhatsApp admin.</li>
       </ol>
       <div class="note">Membayar dari HP yang sama? Tekan <b>Simpan gambar QR</b>, lalu di aplikasi pembayaran pilih gambar itu dari galeri.</div>
@@ -821,7 +821,7 @@ function showPayment(o){
       <details class="alt" id="qrAlt"><summary>QR di atas tidak bisa discan atau nominal tidak muncul?</summary>
         <div>Pakai QRIS toko di bawah, lalu <b>ketik nominal ${rp(o.total)}</b> sendiri.</div>
         <button class="copy" data-copy="${Math.round(o.total)}">Salin nominal</button>
-        <div class="qrimg"><img src="qris.png" alt="QRIS Rexel Games Toko Elektronik"></div>
+        <div class="qrimg"><img src="qris.png" alt="QRIS Rexel Game Sawah Gede - Gadget"></div>
         <a class="btn ghost" href="qris.png" download="QRIS-RexelGame.png">Simpan gambar QRIS toko</a>
       </details>`;
   } else if (o.pay === "transfer") {
