@@ -193,9 +193,9 @@ h2::after{content:"";display:block;width:54px;height:3px;border-radius:3px;margi
 .svc .ico svg{width:20px;height:20px}
 .pgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}
 .pcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.thumb{position:relative;aspect-ratio:4/3;display:grid;place-items:center;background:radial-gradient(120px 90px at 50% 40%,rgba(255,255,255,.08),transparent 70%),linear-gradient(160deg,#1a1a28,#0d0d16)}
+.thumb{position:relative;aspect-ratio:1/1;display:grid;place-items:center;background:radial-gradient(120px 90px at 50% 40%,rgba(255,255,255,.08),transparent 70%),linear-gradient(160deg,#1a1a28,#0d0d16)}
 .thumb svg{width:78%;height:auto;max-height:86%}
-.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
 .pcard .pi{padding:9px 11px 11px;display:flex;flex-direction:column;gap:6px;flex:1}
 .pcard h4{margin:0;font:600 14px/1.3 var(--head);min-height:2.6em}
 .pcard .act{margin-top:auto}
