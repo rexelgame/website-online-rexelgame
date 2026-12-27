@@ -519,8 +519,8 @@ const SERVICES = [
 ];
 const PRODUCTS = [
   { cat: "Konsol", items: [["ps3-slim-500gb","PS3 New Refurbish Slim 500GB (garansi 4 bulan)",2500000],["ps4-slim-hen-1tb","PS4 New Refurbish Slim Hen 1TB (garansi 4 bulan)",4500000]] },
-  { cat: "Stik", items: [["stik-ps2-hitam","Stik PS2 hitam",40000],["stik-ps2-warna","Stik PS2 warna",80000],["stik-ps3-hitam","Stik PS3 hitam",70000],["stik-ps3-warna","Stik PS3 warna",80000],["stik-ps3-motif","Stik PS3 motif",100000],["stik-ps4-hitam","Stik PS4 hitam",150000],["stik-ps4-warna","Stik PS4 warna",170000],["stik-ps4-motif","Stik PS4 motif",200000]] },
-  { cat: "Aksesoris", items: [["hdmi","HDMI",25000],["kabel-av","Kabel AV",20000],["kabel-ac","Kabel AC",20000],["kabel-ac-ori","Kabel AC ori",30000],["casan-ps3","Casan PS3 ori",25000],["conv-hdmi","Converter HDMI",50000],["conv-stik","Converter stik",40000],["mem-8","Memori 8MB",50000],["mem-16","Memori 16MB",70000],["casan-ps4","Casan PS4 ori",25000]] }
+  { cat: "Stik", items: [["stik-ps2-hitam","Stik PS2 hitam",40000],["stik-ps2-warna","Stik PS2 warna",80000],["stik-ps3-hitam","Stik PS3 hitam",70000],["stik-ps3-warna","Stik PS3 warna",80000],["stik-ps3-motif","Stik PS3 motif",100000],["stik-ps4-hitam","Stik PS4 hitam",150000],["stik-ps4-warna","Stik PS4 warna",170000],["stik-ps4-motif","Stik PS4 motif",200000],["stik-pc-1","Stik laptop/PC 1 pcs",75000],["stik-pc-2","Stik laptop/PC 2 pcs",100000]] },
+  { cat: "Aksesoris", items: [["hdmi","HDMI",25000],["hdmi-ori","HDMI ori",80000],["kabel-av","Kabel AV",20000],["kabel-ac","Kabel AC",20000],["kabel-ac-ori","Kabel AC ori",30000],["casan-ps3","Casan PS3 ori",25000],["conv-hdmi","Converter HDMI",50000],["conv-stik","Converter stik",40000],["mem-8","Memori 8MB",50000],["mem-16","Memori 16MB",70000],["casan-ps4","Casan PS4 ori",25000]] }
 ];
 
 /* ====================== UTIL ====================== */
@@ -642,6 +642,9 @@ function iconSvg(id){
   if (id === "casan-ps4") return chargerSvg(PLAT_COLOR.ps4);
   if (id === "mem-8") return memSvg(8);
   if (id === "mem-16") return memSvg(16);
+  if (id === "hdmi-ori") return ICONS.hdmi.replace("</svg>", `<text x="60" y="84" text-anchor="middle" font-size="9" font-weight="700" fill="#b6ff2b" font-family="Chakra Petch,sans-serif">ORI</text></svg>`);
+  if (id === "stik-pc-1") return padSvg("ps2", "hitam").replace(">PS2<", ">PC<");
+  if (id === "stik-pc-2") return padSvg("ps2", "hitam").replace(">PS2<", ">PC x2<");
   if (id === "kabel-ac-ori") return ICONS["kabel-ac"].replace("</svg>", `<text x="60" y="84" text-anchor="middle" font-size="9" font-weight="700" fill="#b6ff2b" font-family="Chakra Petch,sans-serif">ORI</text></svg>`);
   return ICONS[id] || SVG(`<rect x="30" y="24" width="60" height="42" rx="8" fill="#20202c" stroke="#8a8aa5" stroke-width="2"/>`);
 }
