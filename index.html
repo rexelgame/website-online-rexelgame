@@ -26,14 +26,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .wrap{max-width:1080px;margin:0 auto;padding:0 16px}
 
 /* header */
-.top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;padding:18px 0 10px}
-.hero{text-align:center;min-width:0}
-.hero b{display:block;font:700 clamp(22px,3.4vw,36px)/1.1 var(--head);letter-spacing:.08em}
-.hero b i{font-style:normal;color:var(--pink)}
-.hero span{display:block;margin-top:8px;font:600 clamp(12px,1.5vw,15px)/1.4 var(--head);letter-spacing:.18em;color:var(--green)}
-@media(max-width:860px){.top{grid-template-columns:1fr auto}.hero{grid-column:1/-1;order:3;padding-top:2px}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 12px}
 .brand{display:flex;line-height:0}
-.brand img{height:88px;width:auto;display:block;mix-blend-mode:screen}
+.brand img{height:56px;width:auto;display:block;mix-blend-mode:screen}
 .logo{font:700 28px/1 var(--head);letter-spacing:.06em}
 .logo i{font-style:normal;color:var(--pink)}
 .brand small{color:var(--muted);margin-top:6px;font-size:13px}
@@ -148,6 +143,73 @@ textarea{resize:vertical;min-height:64px}
 .pay label.off{opacity:.45;cursor:not-allowed}
 .err{color:var(--danger);font-size:14px;margin:8px 0 0;min-height:1.2em}
 
+/* ===== tampilan: banner, katalog bergambar, footer ===== */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 75%)}
+.banner{position:relative;margin:2px 0 14px;border-radius:22px;overflow:hidden;border:1px solid rgba(255,46,126,.4);isolation:isolate;
+  background:linear-gradient(135deg,#120a1c 0%,#0a0a14 55%,#06121c 100%);box-shadow:0 0 0 1px rgba(74,141,255,.15),0 18px 50px -20px rgba(255,46,126,.45)}
+.banner::before{content:"";position:absolute;inset:0;z-index:-1;background:
+  radial-gradient(520px 260px at 88% 0%,rgba(74,141,255,.38),transparent 65%),
+  radial-gradient(460px 260px at 0% 100%,rgba(255,46,126,.34),transparent 65%),
+  radial-gradient(380px 200px at 55% 110%,rgba(182,255,43,.2),transparent 65%)}
+.banner::after{content:"";position:absolute;left:-10%;right:-10%;top:0;bottom:0;z-index:-1;opacity:.5;
+  background:repeating-linear-gradient(115deg,transparent 0 46px,rgba(255,255,255,.035) 46px 48px)}
+.banner-in{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:8px;padding:26px 28px}
+.kick{display:inline-block;font:600 clamp(11px,1.4vw,14px)/1.3 var(--head);letter-spacing:.2em;color:var(--green);text-transform:uppercase}
+.banner h1{margin:8px 0 10px;font:700 clamp(30px,5.2vw,52px)/1.02 var(--head);letter-spacing:.04em;text-shadow:0 0 28px rgba(255,46,126,.35)}
+.banner h1 i{font-style:normal;color:var(--pink);text-shadow:0 0 22px rgba(255,46,126,.8)}
+.banner p{margin:0 0 16px;color:#cfcfe0;max-width:46ch}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.cta .btn{padding:12px 20px;font-size:16px}
+.cta .btn.main{box-shadow:0 0 0 1px rgba(255,46,126,.6),0 8px 28px -6px rgba(255,46,126,.7)}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stats span{border:1px solid var(--line);background:rgba(16,16,24,.7);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--muted)}
+.stats b{color:var(--green);font:700 15px var(--head)}
+.art{position:relative;min-height:190px;display:grid;place-items:center}
+.art svg.pad{width:min(100%,360px);height:auto;filter:drop-shadow(0 0 18px rgba(255,46,126,.55)) drop-shadow(0 0 40px rgba(74,141,255,.35))}
+.art .sym{position:absolute;width:30px;height:30px}
+.sym.a{top:6%;left:8%;color:var(--green)}
+.sym.b{top:10%;right:6%;color:var(--pink)}
+.sym.c{bottom:2%;left:2%;color:var(--blue)}
+.sym.d{bottom:0;right:3%;color:#b07bff}
+@media(prefers-reduced-motion:no-preference){
+  .art svg.pad{animation:floaty 5s ease-in-out infinite}
+  .sym{animation:floaty 6s ease-in-out infinite}
+  .sym.b{animation-delay:-1.5s}.sym.c{animation-delay:-3s}.sym.d{animation-delay:-4.5s}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+}
+@media(max-width:700px){
+  .banner-in{grid-template-columns:1fr;padding:20px 18px 16px}
+  .art{order:-1;min-height:130px}.art svg.pad{width:min(68%,250px)}
+}
+h2::after{content:"";display:block;width:54px;height:3px;border-radius:3px;margin-top:6px;background:linear-gradient(90deg,var(--pink),var(--green))}
+.tab[aria-selected="true"]{box-shadow:0 0 18px -2px rgba(255,46,126,.65)}
+.card,.svc,.stamp-card,.pcard{transition:transform .18s,border-color .18s,box-shadow .18s}
+.card:hover,.pcard:hover,.svc:hover,.stamp-card:hover{border-color:rgba(255,46,126,.55);box-shadow:0 10px 30px -14px rgba(255,46,126,.5)}
+@media(hover:hover){.card:hover,.pcard:hover{transform:translateY(-3px)}}
+.svc{border-top:3px solid var(--c,var(--blue))}
+.svc .ico{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--c,var(--blue));color:#0a0a12;margin-right:10px;vertical-align:middle}
+.svc .ico svg{width:20px;height:20px}
+.pgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.thumb{position:relative;aspect-ratio:4/3;display:grid;place-items:center;background:radial-gradient(120px 90px at 50% 40%,rgba(255,255,255,.08),transparent 70%),linear-gradient(160deg,#1a1a28,#0d0d16)}
+.thumb svg{width:78%;height:auto;max-height:86%}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pcard .pi{padding:9px 11px 11px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pcard h4{margin:0;font:600 14px/1.3 var(--head);min-height:2.6em}
+.pcard .act{margin-top:auto}
+.pcard .act .btn{width:100%}
+.pcard .act .stepper{width:100%;justify-content:space-between}
+.foot{margin-top:34px;padding:22px 0 8px;border-top:1px solid var(--line);display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.foot h4{margin:0 0 8px;font:700 16px var(--head);color:var(--green)}
+.foot ol,.foot ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px;display:grid;gap:5px}
+.foot p{margin:0 0 6px;font-size:14px;color:var(--muted)}
+.foot a{color:var(--text)}
+.foot .big{font:700 clamp(18px,3vw,26px) var(--head);letter-spacing:.12em;text-align:center;grid-column:1/-1;margin-top:6px}
+.foot .big i{font-style:normal;color:var(--pink)}
+.foot .copy{grid-column:1/-1;text-align:center;color:var(--muted);font-size:13px}
+
 /* promo stempel */
 .promo-banner{display:block;width:100%;max-width:640px;margin:0 0 14px;padding:11px 14px;text-align:left;border:1px dashed var(--green);border-radius:12px;background:rgba(182,255,43,.06);color:var(--text);font-size:14px;line-height:1.45}
 .promo-banner b{color:var(--green)}
@@ -215,7 +277,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 .code{font:600 14px var(--head);color:var(--muted);text-align:center}
 
 @media(max-width:560px){
-  .brand img{height:78px}
+  .brand img{height:50px}
   .tab{font-size:14px;padding:10px 6px}
   .tab .lg{display:none}
   .two{grid-template-columns:1fr}
@@ -229,22 +291,50 @@ a.btn{display:block;text-align:center;text-decoration:none}
     <div class="brand">
       <img src="logo-header.png" alt="Rexel Game - Joglo, Cianjur" width="387" height="231">
     </div>
-    <div class="hero">
-      <b>REXEL GAME <i>CIANJUR</i></b>
-      <span>PLAYSTATIONS 1, 2, 3, 4 dan 5</span>
-    </div>
     <div class="contact">
       <a class="wa" href="https://wa.me/6285172447090" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span>0851-7244-7090</span></a>
       <a class="ig" href="https://instagram.com/RexelGame_" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg><span>@RexelGame_</span></a>
     </div>
   </div>
+  <section class="banner" aria-label="Rexel Game Cianjur">
+    <div class="banner-in">
+      <div>
+        <span class="kick">PLAYSTATIONS 1, 2, 3, 4 dan 5</span>
+        <h1>REXEL GAME <i>CIANJUR</i></h1>
+        <p>Isi game PS2, PS3, PS4, service stik, konsol, dan aksesoris. Pilih yang kamu mau, pesan, lalu bayar dengan QRIS, transfer, atau di toko.</p>
+        <div class="cta"><button class="btn main" data-tab="order">Mulai Order</button><button class="btn ghost" data-tab="promo">Promo Stempel</button></div>
+        <div class="stats"><span><b id="stPs4">0</b> game PS4</span><span><b id="stPs3">0</b> game PS3</span><span><b id="stPs2">0</b> game PS2</span></div>
+      </div>
+      <div class="art" aria-hidden="true">
+      <svg class="sym a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 3l9 16H3z"/></svg>
+      <svg class="sym b" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="8"/></svg>
+      <svg class="sym c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      <svg class="sym d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+      <svg class="pad" viewBox="0 0 360 240" fill="none">
+        <defs>
+          <linearGradient id="gBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1a3a"/><stop offset="1" stop-color="#0f0f1c"/></linearGradient>
+          <linearGradient id="gEdge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff2e7e"/><stop offset="1" stop-color="#4a8dff"/></linearGradient>
+        </defs>
+        <path d="M96 52C62 52 34 96 26 158c-6 44 22 66 52 52 24-11 34-38 58-44h88c24 6 34 33 58 44 30 14 58-8 52-52-8-62-36-106-70-106z" fill="url(#gBody)" stroke="url(#gEdge)" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="150" y="68" width="60" height="34" rx="10" fill="#0e0e18" stroke="url(#gEdge)" stroke-width="2"/>
+        <path d="M98 92h12v10h10v12h-10v10H98v-10H88v-12h10z" fill="#eaeaf5"/>
+        <circle cx="256" cy="86" r="10" fill="#b6ff2b" fill-opacity=".25" stroke="#b6ff2b" stroke-width="3"/>
+        <circle cx="278" cy="108" r="10" fill="#ff2e7e" fill-opacity=".25" stroke="#ff2e7e" stroke-width="3"/>
+        <circle cx="256" cy="130" r="10" fill="#4a8dff" fill-opacity=".25" stroke="#4a8dff" stroke-width="3"/>
+        <circle cx="234" cy="108" r="10" fill="#b07bff" fill-opacity=".25" stroke="#b07bff" stroke-width="3"/>
+        <circle cx="146" cy="152" r="21" fill="#14141f" stroke="#3a3a55" stroke-width="3"/><circle cx="146" cy="152" r="11" fill="#262640"/>
+        <circle cx="214" cy="152" r="21" fill="#14141f" stroke="#3a3a55" stroke-width="3"/><circle cx="214" cy="152" r="11" fill="#262640"/>
+        <path d="M184 112l-12 22h10l-6 20 16-26h-10z" fill="#ff2e7e"/>
+      </svg>
+      </div>
+    </div>
+  </section>
   <a class="addr" href="https://www.google.com/maps/place/TOKO+REXEL+GAMES/@-6.8261688,107.1311385,17z/data=!3m1!4b1!4m6!3m5!1s0x2e6852599ff407a1:0xe3cffd006ded7662!8m2!3d-6.8261741!4d107.1337134!16s%2Fg%2F11f_1x4_35?entry=ttu&amp;g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener" aria-label="Buka alamat Rexel Game di Google Maps">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
     <span>Jl. Pangeran Hidayatullah No.26A, Sawah Gede, Kec. Cianjur, Kabupaten Cianjur, Jawa Barat 43212
       <em>(Patokan depan Alfamart Joglo dan Samping Depdoo)</em>
       <u>Buka di Google Maps</u></span>
   </a>
-  <p class="tagline">Service stik, isi game PS2 / PS3 / PS4, stik dan aksesoris. Pilih yang kamu mau, pesan, lalu bayar dengan QRIS atau di toko.</p>
 
   <button class="promo-banner" data-tab="promo"><b>Promo Stempel:</b> kumpulkan 10 stempel, dapat 3 game gratis bebas pilih. <u>Lihat detail</u></button>
 
@@ -361,6 +451,24 @@ a.btn{display:block;text-align:center;text-decoration:none}
       </aside>
     </div>
   </section>
+
+  <footer class="foot">
+    <div><h4>Cara order</h4><ol>
+      <li>Pilih game, service, atau barang, lalu tekan Tambah.</li>
+      <li>Buka tab Order, isi nama, dan pilih cara bayar.</li>
+      <li>Bayar dengan QRIS, transfer, atau di toko, lalu kirim pesanan ke WhatsApp.</li></ol></div>
+    <div><h4>Kenapa Rexel Game</h4><ul>
+      <li>Service stik PS2, PS3, dan PS4</li>
+      <li>Garansi 4 bulan untuk konsol refurbish</li>
+      <li>Promo stempel: 10 stempel = 3 game gratis</li>
+      <li>Bayar lewat QRIS, transfer bank, atau DANA</li></ul></div>
+    <div><h4>Hubungi kami</h4>
+      <p>WhatsApp: <a href="https://wa.me/6285172447090" target="_blank" rel="noopener">0851-7244-7090</a></p>
+      <p>Instagram: <a href="https://instagram.com/RexelGame_" target="_blank" rel="noopener">@RexelGame_</a></p>
+      <p>Jl. Pangeran Hidayatullah No.26A, Sawah Gede, Kec. Cianjur, Kab. Cianjur (depan Alfamart Joglo)</p></div>
+    <div class="big">GAME ON, <i>PLAY HARD!</i></div>
+    <div class="copy">&copy; Rexel Game Cianjur</div>
+  </footer>
 </div>
 
 <div class="bar" id="bar"><div class="in">
@@ -480,9 +588,71 @@ function totals(){
 }
 
 /* ====================== RENDER: SERVICE ====================== */
+const PLAT_COLOR = { ps2: "#4a8dff", ps3: "#b07bff", ps4: "#ff2e7e" };
+let _uid = 0;
+const SVG = inner => `<svg viewBox="0 0 120 90" fill="none" aria-hidden="true">${inner}</svg>`;
+const WRENCH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`;
+function padSvg(plat, variant){
+  const acc = PLAT_COLOR[plat], u = ++_uid;
+  const body = variant === "hitam" ? "#20202c" : variant === "warna" ? `url(#pg${u})` : `url(#pm${u})`;
+  const defs = variant === "warna"
+    ? `<linearGradient id="pg${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a8dff"/><stop offset="1" stop-color="#ff2e7e"/></linearGradient>`
+    : variant === "motif"
+    ? `<pattern id="pm${u}" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(20)"><rect width="16" height="16" fill="#3b4a2c"/><ellipse cx="4" cy="5" rx="5" ry="3" fill="#6b7d3a"/><ellipse cx="12" cy="12" rx="5" ry="3" fill="#252f1b"/><ellipse cx="13" cy="3" rx="3" ry="2" fill="#8a8a5a"/></pattern>` : "";
+  return SVG(`<defs>${defs}</defs>
+    <path d="M34 26c-12 0-21 18-23 38-1 13 9 19 17 14 8-4 11-12 19-13h26c8 1 11 9 19 13 8 5 18-1 17-14-2-20-11-38-23-38z" fill="${body}" stroke="${acc}" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M38 40h5v-5h5v5h5v5h-5v5h-5v-5h-5z" fill="#eaeaf5"/>
+    <circle cx="86" cy="35" r="3.6" fill="#b6ff2b"/><circle cx="93" cy="42" r="3.6" fill="#ff2e7e"/><circle cx="86" cy="49" r="3.6" fill="#4a8dff"/><circle cx="79" cy="42" r="3.6" fill="#b07bff"/>
+    <circle cx="52" cy="58" r="6.5" fill="#12121a" stroke="#4a4a66" stroke-width="1.5"/><circle cx="68" cy="58" r="6.5" fill="#12121a" stroke="#4a4a66" stroke-width="1.5"/>
+    <text x="60" y="42" text-anchor="middle" font-size="9" font-weight="700" fill="${acc}" font-family="Chakra Petch,sans-serif">${plat.toUpperCase()}</text>`);
+}
+function consoleSvg(plat){
+  if (plat === "ps4") return SVG(`<ellipse cx="60" cy="76" rx="42" ry="5" fill="#000" opacity=".4"/>
+    <path d="M22 34L96 24l6 34-74 12z" fill="#1b1b27" stroke="#ff2e7e" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M22 34L96 24l2 6-74 10z" fill="#2c2c40"/>
+    <path d="M40 40l46-6" stroke="#4a8dff" stroke-width="2.4" stroke-linecap="round"/>
+    <text x="62" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#ff2e7e" font-family="Chakra Petch,sans-serif" transform="rotate(-6 62 58)">PS4</text>`);
+  return SVG(`<ellipse cx="60" cy="74" rx="44" ry="5" fill="#000" opacity=".4"/>
+    <rect x="20" y="26" width="80" height="42" rx="9" fill="#1b1b27" stroke="#b07bff" stroke-width="2"/>
+    <rect x="28" y="35" width="64" height="6" rx="3" fill="#0b0b12"/>
+    <circle cx="90" cy="56" r="3" fill="#b6ff2b"/>
+    <text x="34" y="60" font-size="11" font-weight="700" fill="#b07bff" font-family="Chakra Petch,sans-serif">PS3</text>`);
+}
+const ICONS = {
+  hdmi: SVG(`<path d="M18 64C36 20 80 20 98 58" stroke="#8a8aa5" stroke-width="5" stroke-linecap="round"/><rect x="6" y="58" width="22" height="13" rx="2" fill="#d9b24a"/><rect x="6" y="64" width="22" height="7" rx="2" fill="#2a2a3c"/><rect x="92" y="50" width="22" height="13" rx="2" fill="#d9b24a"/><rect x="92" y="56" width="22" height="7" rx="2" fill="#2a2a3c"/>`),
+  "kabel-av": SVG(`<path d="M16 28C50 20 62 32 100 24" stroke="#f2c21b" stroke-width="4" stroke-linecap="round"/><path d="M16 45h84" stroke="#eeeeee" stroke-width="4" stroke-linecap="round"/><path d="M16 62C50 70 62 58 100 66" stroke="#e0393e" stroke-width="4" stroke-linecap="round"/><rect x="100" y="19" width="14" height="10" rx="3" fill="#f2c21b"/><rect x="100" y="40" width="14" height="10" rx="3" fill="#eeeeee"/><rect x="100" y="61" width="14" height="10" rx="3" fill="#e0393e"/>`),
+  "kabel-ac": SVG(`<path d="M22 58C22 22 62 18 70 44S100 70 100 40" stroke="#8a8aa5" stroke-width="4" stroke-linecap="round"/><rect x="8" y="52" width="18" height="18" rx="3" fill="#2a2a3c" stroke="#8a8aa5" stroke-width="2"/><path d="M13 52v-8M21 52v-8" stroke="#d0d0e0" stroke-width="3" stroke-linecap="round"/><rect x="94" y="30" width="16" height="12" rx="3" fill="#2a2a3c" stroke="#8a8aa5" stroke-width="2"/>`),
+  "casan-ps3": null, "casan-ps4": null,
+  "conv-hdmi": SVG(`<rect x="20" y="28" width="80" height="36" rx="7" fill="#20202c" stroke="#b6ff2b" stroke-width="2"/><rect x="30" y="40" width="28" height="11" rx="2" fill="#0b0b12" stroke="#8a8aa5"/><text x="80" y="50" text-anchor="middle" font-size="10" font-weight="700" fill="#b6ff2b" font-family="Chakra Petch,sans-serif">HDMI</text>`),
+  "conv-stik": SVG(`<rect x="22" y="33" width="50" height="26" rx="6" fill="#20202c" stroke="#4a8dff" stroke-width="2"/><rect x="72" y="40" width="24" height="12" fill="#c9c9d8"/><rect x="78" y="43" width="4" height="3" fill="#555"/><rect x="86" y="43" width="4" height="3" fill="#555"/><circle cx="34" cy="46" r="3" fill="#b6ff2b"/>`),
+  "mem-8": null, "mem-16": null
+};
+function chargerSvg(acc){
+  return SVG(`<rect x="34" y="24" width="40" height="34" rx="6" fill="#20202c" stroke="${acc}" stroke-width="2"/><rect x="44" y="15" width="4" height="10" fill="#d0d0e0"/><rect x="60" y="15" width="4" height="10" fill="#d0d0e0"/><path d="M54 58C54 76 88 66 94 76" stroke="#8a8aa5" stroke-width="3.5" stroke-linecap="round"/><rect x="92" y="72" width="18" height="9" rx="2" fill="#c9c9d8"/>`);
+}
+function memSvg(mb){
+  return SVG(`<path d="M34 14h40l16 16v44a4 4 0 0 1-4 4H34a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z" fill="#20202c" stroke="#4a8dff" stroke-width="2"/><rect x="38" y="34" width="44" height="26" rx="3" fill="#0f0f18" stroke="#8a8aa5"/><text x="60" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#b6ff2b" font-family="Chakra Petch,sans-serif">${mb}MB</text><rect x="38" y="68" width="5" height="6" fill="#d9b24a"/><rect x="47" y="68" width="5" height="6" fill="#d9b24a"/><rect x="56" y="68" width="5" height="6" fill="#d9b24a"/><rect x="65" y="68" width="5" height="6" fill="#d9b24a"/>`);
+}
+function iconSvg(id){
+  let m;
+  if ((m = id.match(/^stik-(ps[234])-(hitam|warna|motif)$/))) return padSvg(m[1], m[2]);
+  if (id === "ps3-slim-500gb") return consoleSvg("ps3");
+  if (id === "ps4-slim-hen-1tb") return consoleSvg("ps4");
+  if (id === "casan-ps3") return chargerSvg(PLAT_COLOR.ps3);
+  if (id === "casan-ps4") return chargerSvg(PLAT_COLOR.ps4);
+  if (id === "mem-8") return memSvg(8);
+  if (id === "mem-16") return memSvg(16);
+  if (id === "kabel-ac-ori") return ICONS["kabel-ac"].replace("</svg>", `<text x="60" y="84" text-anchor="middle" font-size="9" font-weight="700" fill="#b6ff2b" font-family="Chakra Petch,sans-serif">ORI</text></svg>`);
+  return ICONS[id] || SVG(`<rect x="30" y="24" width="60" height="42" rx="8" fill="#20202c" stroke="#8a8aa5" stroke-width="2"/>`);
+}
+// Foto produk (opsional): simpan sebagai produk-<id>.jpg atau .png di folder yang sama; bila tidak ada, tampil ilustrasi.
+function thumb(id, name){
+  return `<div class="thumb">${iconSvg(id)}<img loading="lazy" alt="${esc(name)}" src="produk-${id}.jpg" onerror="if(!this.dataset.t){this.dataset.t=1;this.src=this.src.replace('.jpg','.png')}else{this.style.display='none'}"></div>`;
+}
+
 function renderService(){
   $("#svcGrid").innerHTML = SERVICES.map(s => `
-    <article class="svc"><header><h3>Service Stik ${s.con}</h3></header><ul>
+    <article class="svc" style="--c:${PLAT_COLOR[s.con.toLowerCase()]}"><header><h3><span class="ico">${WRENCH}</span>Service Stik ${s.con}</h3></header><ul>
     ${s.items.map(([k,n,p]) => { const id = `svc-${s.con.toLowerCase()}-${k}`;
       return `<li><span>${esc(n)}</span><span class="price">${rp(p)}</span><span data-ctl="${id}">${ctl(id)}</span></li>`; }).join("")}
     </ul></article>`).join("");
@@ -644,8 +814,8 @@ async function checkStamps(){
 
 /* ====================== RENDER: ORDER ====================== */
 function renderCatalog(){
-  const cats = PRODUCTS.map(c => `<div class="cat"><h3>${c.cat}</h3><div class="rows">
-    ${c.items.map(([id,n,p]) => `<div class="row"><span>${esc(n)}</span><span class="price">${rp(p)}</span><span data-ctl="${id}">${ctl(id)}</span></div>`).join("")}
+  const cats = PRODUCTS.map(c => `<div class="cat"><h3>${c.cat}</h3><div class="pgrid">
+    ${c.items.map(([id,n,p]) => `<div class="pcard">${thumb(id, n)}<div class="pi"><h4>${esc(n)}</h4><span class="price">${rp(p)}</span><div class="act" data-ctl="${id}">${ctl(id)}</div></div></div>`).join("")}
   </div></div>`).join("");
   const svc = `<div class="cat"><h3>Service Stik</h3><div class="rows">
     ${SERVICES.map(s => s.items.map(([k,n,p]) => { const id = `svc-${s.con.toLowerCase()}-${k}`;
@@ -917,6 +1087,7 @@ window.addEventListener("hashchange", () => { const h = location.hash.slice(1); 
 
 /* ====================== MULAI ====================== */
 renderService(); renderTiers(); renderGames(); renderTiers3(); renderGames3(); renderTiers2(); renderGames2(); renderPromo(); renderCatalog();
+$("#stPs4").textContent = GAME_LIST.length; $("#stPs3").textContent = GAME_LIST3.length; $("#stPs2").textContent = GAME_LIST2.length;
 if (STAMP_ON) { $("#stampCheck").hidden = false; if (savedPhone()) { $("#chkPhone").value = savedPhone(); $("#cWa").value = savedPhone(); } }
 const h0 = location.hash.slice(1);
 show(["service","games","games3","games2","promo","order"].includes(h0) ? h0 : "service");
