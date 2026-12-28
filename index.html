@@ -77,7 +77,15 @@ h2{font:700 24px/1.2 var(--head);margin:0 0 6px}
 .svc header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:linear-gradient(90deg,rgba(74,141,255,.28),transparent)}
 .svc h3{margin:0;font:700 22px var(--head)}
 .svc ul{list-style:none;margin:0;padding:4px 16px 12px}
-.svc li{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.svc li{display:grid;grid-template-columns:60px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.si{display:flex;flex-direction:column;gap:2px;min-width:0}
+.row.srow{grid-template-columns:60px 1fr auto}
+.sthumb{position:relative;width:60px;height:60px;border-radius:10px;overflow:hidden;background:var(--c,var(--blue));flex:none}
+.sthumb .sico{display:grid;place-items:center;width:100%;height:100%;color:#0a0a12}
+.sthumb .sico svg{width:26px;height:26px}
+.sthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;cursor:zoom-in}
+.imgdlg{width:auto;max-width:min(92vw,640px);padding:8px;background:#fff;cursor:zoom-out}
+.imgdlg img{display:block;max-width:100%;max-height:80vh;margin:auto}
 .svc li:last-child{border-bottom:0}
 
 /* games */
@@ -476,6 +484,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
   <button class="btn" id="barGo">Lihat pesanan</button>
 </div></div>
 
+<dialog id="imgDlg" class="imgdlg" aria-label="Foto"><img alt=""></dialog>
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 
 <script src="qr.js"></script>
@@ -514,8 +523,8 @@ const TIERS = {
 };
 const SERVICES = [
   { con: "PS2", items: [["karet","Ganti karet (1 set)",10000],["analog","Ganti analog",15000],["pcb","Ganti PCB",15000]] },
-  { con: "PS3", items: [["karet","Ganti karet (1 set)",15000],["topi","Ganti topi analog",5000],["analog","Ganti analog",20000],["pcb","Ganti PCB",20000],["baterai","Ganti baterai",40000]] },
-  { con: "PS4", items: [["karet","Ganti karet (1 set)",20000],["topi","Ganti topi analog",10000],["analog","Ganti analog",50000],["pcb","Ganti PCB",50000],["baterai","Ganti baterai",80000]] }
+  { con: "PS3", items: [["karet","Ganti karet (1 set)",15000],["topi","Ganti topi analog",5000],["analog","Ganti analog",20000],["pcb","Ganti PCB",20000],["baterai","Ganti baterai 600mAh",40000]] },
+  { con: "PS4", items: [["karet","Ganti karet (1 set)",20000],["topi","Ganti topi analog",10000],["analog","Ganti analog",50000],["pcb","Ganti PCB",50000],["baterai","Ganti baterai 800mAh",80000]] }
 ];
 const PRODUCTS = [
   { cat: "Konsol", items: [["ps3-slim-500gb","PS3 New Refurbish Slim 500GB (garansi 4 bulan)",2500000],["ps4-slim-hen-1tb","PS4 New Refurbish Slim Hen 1TB (garansi 4 bulan)",4500000]] },
@@ -650,14 +659,17 @@ function iconSvg(id){
 }
 // Foto produk (opsional): simpan sebagai produk-<id>.jpg atau .png di folder yang sama; bila tidak ada, tampil ilustrasi.
 function thumb(id, name){
-  return `<div class="thumb">${iconSvg(id)}<img loading="lazy" alt="${esc(name)}" src="produk-${id}.jpg" onerror="if(!this.dataset.t){this.dataset.t=1;this.src=this.src.replace('.jpg','.png')}else{this.style.display='none'}"></div>`;
+  return `<div class="thumb">${iconSvg(id)}<img loading="lazy" alt="${esc(name)}" data-zoom src="produk-${id}.jpg" onerror="if(!this.dataset.t){this.dataset.t=1;this.src=this.src.replace('.jpg','.png')}else{this.style.display='none'}"></div>`;
 }
 
+function svcThumb(id, con){
+  return `<span class="sthumb" style="--c:${PLAT_COLOR[con.toLowerCase()]}"><span class="sico">${WRENCH}</span><img loading="lazy" alt="" data-zoom src="produk-${id}.jpg" onerror="if(!this.dataset.t){this.dataset.t=1;this.src=this.src.replace('.jpg','.png')}else{this.style.display='none'}"></span>`;
+}
 function renderService(){
   $("#svcGrid").innerHTML = SERVICES.map(s => `
     <article class="svc" style="--c:${PLAT_COLOR[s.con.toLowerCase()]}"><header><h3><span class="ico">${WRENCH}</span>Service Stik ${s.con}</h3></header><ul>
     ${s.items.map(([k,n,p]) => { const id = `svc-${s.con.toLowerCase()}-${k}`;
-      return `<li><span>${esc(n)}</span><span class="price">${rp(p)}</span><span data-ctl="${id}">${ctl(id)}</span></li>`; }).join("")}
+      return `<li>${svcThumb(id, s.con)}<div class="si"><span>${esc(n)}</span><span class="price">${rp(p)}</span></div><span data-ctl="${id}">${ctl(id)}</span></li>`; }).join("")}
     </ul></article>`).join("");
 }
 
@@ -822,7 +834,7 @@ function renderCatalog(){
   </div></div>`).join("");
   const svc = `<div class="cat"><h3>Service Stik</h3><div class="rows">
     ${SERVICES.map(s => s.items.map(([k,n,p]) => { const id = `svc-${s.con.toLowerCase()}-${k}`;
-      return `<div class="row"><span>${s.con}: ${esc(n)}</span><span class="price">${rp(p)}</span><span data-ctl="${id}">${ctl(id)}</span></div>`; }).join("")).join("")}
+      return `<div class="row srow">${svcThumb(id, s.con)}<div class="si"><span>${s.con}: ${esc(n)}</span><span class="price">${rp(p)}</span></div><span data-ctl="${id}">${ctl(id)}</span></div>`; }).join("")).join("")}
   </div></div>`;
   const req = `<div class="cat"><h3>Isi game atau request game</h3>
     <div class="req">
@@ -1061,6 +1073,8 @@ function showPayment(o){
 
 /* ====================== EVENT ====================== */
 document.addEventListener("click", e => {
+  const im = e.target.closest("img[data-zoom]");
+  if (im && im.style.display !== "none" && im.naturalWidth > 0) { $("#imgDlg img").src = im.src; $("#imgDlg").showModal(); return; }
   const t = e.target.closest("button"); if (!t) return;
   const d = t.dataset;
   if (d.tab) return show(d.tab);
@@ -1077,6 +1091,7 @@ $("#q3").addEventListener("input", e => { query3 = e.target.value.trim().toLower
 $("#more3").onclick = () => { limit3 += 60; renderGames3(); };
 $("#q2").addEventListener("input", e => { query2 = e.target.value.trim().toLowerCase(); limit2 = 60; renderGames2(); });
 $("#more2").onclick = () => { limit2 += 60; renderGames2(); };
+$("#imgDlg").addEventListener("click", () => $("#imgDlg").close());
 $("#chkBtn").onclick = checkStamps;
 $("#chkPhone").addEventListener("keydown", e => { if (e.key === "Enter") checkStamps(); });
 $("#checkout").onclick = checkout;
