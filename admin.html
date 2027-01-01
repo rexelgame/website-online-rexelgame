@@ -59,6 +59,15 @@ label{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
 .cell .bt .claim{background:var(--green);border-color:var(--green);color:#000;padding:0 10px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.prow{display:grid;gap:8px}
+.pimg img{display:block;width:100%;max-width:420px;max-height:420px;object-fit:contain;background:#000;border-radius:10px;border:1px solid var(--line);cursor:zoom-in}
+.tag.none{background:transparent;border-color:var(--line);color:var(--muted)}
+.tag.st-ok{background:rgba(31,184,85,.18);border-color:#1fb855}
+.tag.st-no{background:rgba(255,107,107,.15);border-color:var(--danger)}
+.hist{display:grid;gap:6px;margin-bottom:10px}
+#zoom{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:14px;cursor:zoom-out}
+#zoom[hidden]{display:none}
+#zoom img{max-width:96vw;max-height:92vh;object-fit:contain;border-radius:8px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:var(--surface2);border:1px solid var(--green);color:var(--text);padding:10px 16px;border-radius:12px;z-index:50;display:none}
 .toast.show{display:block}
 .toast.bad{border-color:var(--danger)}
@@ -88,6 +97,9 @@ label{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
     <p class="muted" style="margin:-4px 0 10px">Cek dulu bahwa pembayarannya sudah masuk di rekening atau e-wallet, baru tekan Konfirmasi. Stempel bertambah saat dikonfirmasi.</p>
     <div id="pending"></div>
 
+    <h2>Riwayat terbaru <span class="muted">(20 pesanan terakhir yang sudah diproses)</span></h2>
+    <div id="recent"></div>
+
     <h2>Pelanggan <span class="muted" id="nCust"></span></h2>
     <input type="search" id="q" placeholder="Cari nama atau nomor...">
     <div id="custs" style="margin-top:10px"></div>
@@ -106,6 +118,7 @@ label{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
     </div>
   </main>
 </div>
+<div id="zoom" hidden><img alt="Bukti pembayaran"></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="config.js"></script>
@@ -115,6 +128,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const rp = n => "Rp" + Math.round(n).toLocaleString("id-ID");
 const PN = { ps4: "PS4", ps3: "PS3", ps2: "PS2" };
 let PW = "", DATA = null, NEED = 10, REWARD = 3;
+const PROOFS = {}, OPEN = new Set();   // cache foto bukti yang sudah dimuat
 try { PW = sessionStorage.getItem("rexel_admin_pw") || ""; } catch(e) {}
 
 const API_OK = typeof STAMP_API === "string" && STAMP_API.trim() !== "";
@@ -139,6 +153,12 @@ async function load(){
   DATA = j; NEED = j.need || 10; REWARD = j.reward || 3; render();
 }
 
+function proofBlock(o){
+  if (!o.proof) return `<div class="prow"><span><span class="tag none">Belum ada bukti pembayaran</span></span></div>`;
+  const open = OPEN.has(o.code);
+  return `<div class="prow"><div><button class="btn ghost" data-proof="${esc(o.code)}">${open ? "Sembunyikan bukti" : "Lihat bukti pembayaran"}</button></div>
+    ${open ? `<div class="pimg">${PROOFS[o.code] ? `<img src="${PROOFS[o.code]}" alt="Bukti pembayaran ${esc(o.code)}" data-zoomimg>` : `<span class="muted">Memuat bukti...</span>`}</div>` : ""}</div>`;
+}
 function render(){
   const P = DATA.pending;
   $("#nPend").textContent = P.length ? `(${P.length})` : "";
@@ -150,11 +170,21 @@ function render(){
       <div class="muted">Belanja game: PS4 ${rp(o.sums.ps4)} &middot; PS3 ${rp(o.sums.ps3)} &middot; PS2 ${rp(o.sums.ps2)}</div>
       <div>Stempel yang didapat: ${["ps4","ps3","ps2"].filter(k => o.stamps[k] > 0).map(k => `<span class="tag">+${o.stamps[k]} ${PN[k]}</span>`).join("")}</div>
       <details><summary>Rincian item</summary><div>${esc(o.items || "-")}</div></details>
+      ${proofBlock(o)}
       <div class="act">
         <button class="btn ok" data-ok="${esc(o.code)}">Konfirmasi: pembayaran sudah masuk</button>
         <button class="btn warn" data-no="${esc(o.code)}">Batalkan</button>
       </div>
     </article>`).join("") : `<div class="empty">Tidak ada pesanan yang menunggu.</div>`;
+
+  const R = DATA.recent || [];
+  $("#recent").innerHTML = R.length ? R.map(o => `
+    <article class="card ord hist">
+      <div class="row1"><b class="code">${esc(o.code)}</b><span class="muted">${esc(o.time)}</span></div>
+      <div>${esc(o.name || "-")} &middot; ${o.phone ? esc(o.phone) : "tanpa nomor"} &middot; ${rp(o.total)} &middot; ${esc(o.pay)} <span class="tag ${o.status === "Dikonfirmasi" ? "st-ok" : "st-no"}">${esc(o.status)}</span></div>
+      <details><summary>Rincian item</summary><div>${esc(o.items || "-")}</div></details>
+      ${proofBlock(o)}
+    </article>`).join("") : `<div class="empty">Belum ada riwayat.</div>`;
 
   const q = $("#q").value.trim().toLowerCase();
   const C = DATA.customers.filter(c => !q || c.phone.includes(q.replace(/\D/g, "") || "\u0000") || (c.name || "").toLowerCase().includes(q))
@@ -182,6 +212,15 @@ async function act(fn, okMsg){
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   const d = b.dataset;
+  if (d.proof) {
+    const code = d.proof;
+    if (OPEN.has(code)) { OPEN.delete(code); return render(); }
+    OPEN.add(code);
+    if (PROOFS[code]) return render();
+    render();
+    return api({ a: "proofimg", code }).then(j => { PROOFS[code] = `data:${j.mime};base64,${j.data}`; render(); })
+      .catch(e => { OPEN.delete(code); render(); toast(e.message, true); });
+  }
   if (d.ok) return twoTap(b, "Yakin? Tekan lagi", () => act(() => api({ a: "confirm", code: d.ok }), "Pesanan dikonfirmasi, stempel bertambah"));
   if (d.no) return twoTap(b, "Yakin batalkan?", () => act(() => api({ a: "cancel", code: d.no }), "Pesanan dibatalkan"));
   if (d.adj) { const [phone, plat, delta] = d.adj.split("|"); return act(() => api({ a: "adjust", phone, plat, delta: Number(delta) }), `Stempel ${PN[plat]} ${delta > 0 ? "ditambah" : "dikurangi"}`); }
@@ -189,6 +228,11 @@ document.addEventListener("click", e => {
 });
 
 $("#q").addEventListener("input", () => DATA && render());
+document.addEventListener("click", e => {
+  const im = e.target.closest("img[data-zoomimg]");
+  if (im) { $("#zoom img").src = im.src; $("#zoom").hidden = false; return; }
+  if (e.target.closest("#zoom")) $("#zoom").hidden = true;
+});
 $("#reload").onclick = () => act(load, "Data diperbarui");
 $("#logout").onclick = () => { PW = ""; try { sessionStorage.removeItem("rexel_admin_pw"); } catch(e) {} DATA = null; show(false); $("#pw").value = ""; };
 $("#pw").addEventListener("keydown", e => { if (e.key === "Enter") $("#go").click(); });
