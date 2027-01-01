@@ -239,6 +239,12 @@ h2::after{content:"";display:block;width:54px;height:3px;border-radius:3px;margi
 .stampbox .ln.ok{color:var(--text)}
 .stampbox .ln b{color:var(--text)}
 .stampbox .ln.ok b{color:var(--green)}
+.proof{border:1px solid var(--pink);border-radius:14px;padding:12px 14px;background:var(--surface2);display:grid;gap:10px}
+.proof h4{margin:0;font:700 17px var(--head)}
+.proof p{margin:0;font-size:14px;color:var(--muted)}
+.filebtn{display:block;text-align:center;border:1px dashed var(--pink);border-radius:10px;padding:12px;cursor:pointer;font-weight:700}
+.filebtn:hover{background:rgba(255,46,126,.12)}
+.pprev img{display:block;max-width:100%;max-height:260px;margin:0 auto;border-radius:10px;object-fit:contain;background:#000}
 .stampcheck{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px;max-width:560px}
 .stampcheck label{display:block;margin:0 0 6px;color:var(--text);font-weight:700}
 .chkrow{display:flex;gap:8px}
@@ -756,8 +762,8 @@ function normPhone(p){
 }
 function savedPhone(){ try { return localStorage.getItem("rexel_phone") || ""; } catch(e) { return ""; } }
 function savePhone(p){ try { localStorage.setItem("rexel_phone", p); } catch(e) {} }
-async function stampApi(body){
-  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 12000);
+async function stampApi(body, ms = 12000){
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
   try {
     const r = await fetch(STAMP_API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body), signal: ctl.signal });
     const j = await r.json();
@@ -956,7 +962,8 @@ function buildMessage(o){
   const lines = o.items.map(i => `- ${i.name} x${i.qty} = ${rp(i.price*i.qty)}`).join("\n");
   return [
     `*PESANAN REXEL GAME*`, `Kode: ${o.code}`, `Nama: ${o.name}`, o.wa ? `WhatsApp: ${o.wa}` : "",
-    `Pembayaran: ${{ qris: "QRIS (bukti bayar saya lampirkan di chat ini)", transfer: "Transfer bank/DANA (bukti transfer saya lampirkan di chat ini)", cash: "Bayar di toko (cash)" }[o.pay]}`,
+    `Pembayaran: ${o.proofSent ? { qris: "QRIS", transfer: "Transfer bank/DANA", cash: "Bayar di toko (cash)" }[o.pay] : { qris: "QRIS (bukti bayar saya lampirkan di chat ini)", transfer: "Transfer bank/DANA (bukti transfer saya lampirkan di chat ini)", cash: "Bayar di toko (cash)" }[o.pay]}`,
+    o.proofSent ? "Bukti pembayaran sudah saya unggah di website." : "",
     ``, lines, o.disc ? `Promo: -${rp(o.disc)}` : "", `*Total: ${rp(o.total)}*`,
     o.items.some(i => /^Game PS2:/.test(i.name)) ? `\nCatatan PS2: hardisk eksternal/flashdisk yang penuh wajib diformat.` : "",
     o.stampText ? `\nPromo stempel: ${o.stampText} (dicatat setelah pembayaran dikonfirmasi admin)` : "",
@@ -983,6 +990,28 @@ function checkout(){
     total: T.total, disc: T.disc, stampText: stInfo.text, sums: stInfo.sums, phone };
   showPayment(o);
 }
+function compressImage(file){
+  return new Promise((resolve, reject) => {
+    if (!/^image\//.test(file.type)) return reject(new Error("Pilih file foto (JPG atau PNG)."));
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let side = 1280, q = 0.82, out = "";
+      for (let i = 0; i < 6; i++) {
+        const sc = Math.min(1, side / Math.max(img.width, img.height));
+        const c = document.createElement("canvas"); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+        const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        out = c.toDataURL("image/jpeg", q);
+        if (out.length < 1300000) break;
+        side = Math.round(side * 0.8); q = Math.max(0.6, q - 0.06);
+      }
+      if (out.length >= 1300000) return reject(new Error("Foto terlalu besar. Coba foto atau tangkapan layar lain."));
+      resolve({ dataUrl: out, base64: out.split(",")[1] });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Foto tidak bisa dibaca. Gunakan format JPG atau PNG.")); };
+    img.src = url;
+  });
+}
 function copyText(text, btn){
   const done = () => { const old = btn.textContent; btn.textContent = "Tersalin"; btn.classList.add("ok"); setTimeout(() => { btn.textContent = old; btn.classList.remove("ok"); }, 1500); };
   const fallback = () => { const t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch(e) {} t.remove(); done(); };
@@ -992,6 +1021,7 @@ function showPayment(o){
   const body = $("#dlgBody");
   const title = { qris: "Bayar dengan QRIS", transfer: "Transfer bank atau DANA", cash: "Pesanan siap dikirim" }[o.pay];
   const amountNote = { qris: "Nominal otomatis terisi saat QR di-scan", transfer: "Transfer sesuai nominal ini", cash: "Bayar cash di toko" }[o.pay];
+  const proofOn = STAMP_ON && o.pay !== "cash";   // unggah bukti langsung di web (butuh server stempel/Drive)
   const copyAmt = o.pay === "transfer" ? `<button class="copy" data-copy="${Math.round(o.total)}">Salin nominal</button>` : "";
   let mid = "";
   if (o.pay === "qris") {
@@ -999,7 +1029,7 @@ function showPayment(o){
       <ol class="steps">
         <li>Buka e-wallet atau m-banking, pilih Scan QRIS, lalu scan kode di atas.</li>
         <li>Pastikan penerima <b>REXEL GAME SAWAH GEDE - GADGET</b> dan nominal yang muncul <b>${rp(o.total)}</b>, lalu bayar.</li>
-        <li>Setelah berhasil, tekan tombol hijau dan kirim bukti bayar ke WhatsApp admin.</li>
+        ${proofOn ? "<li>Setelah berhasil, unggah foto bukti bayar di kotak bawah.</li>" : "<li>Setelah berhasil, tekan tombol hijau dan kirim bukti bayar ke WhatsApp admin.</li>"}
       </ol>
       <div class="note">Membayar dari HP yang sama? Tekan <b>Simpan gambar QR</b>, lalu di aplikasi pembayaran pilih gambar itu dari galeri.</div>
       <button class="btn ghost" id="dlQr">Simpan gambar QR</button>
@@ -1016,7 +1046,7 @@ function showPayment(o){
         <button class="copy" data-copy="${esc(b.no)}">Salin</button></div>`).join("")}</div>
       <ol class="steps">
         <li>Pilih salah satu rekening di atas dan transfer sebesar ${rp(o.total)}.</li>
-        <li>Setelah berhasil, tekan tombol hijau dan kirim bukti transfer ke WhatsApp admin.</li>
+        ${proofOn ? "<li>Setelah berhasil, unggah foto bukti transfer di kotak bawah.</li>" : "<li>Setelah berhasil, tekan tombol hijau dan kirim bukti transfer ke WhatsApp admin.</li>"}
       </ol>`;
   } else {
     mid = `<ol class="steps"><li>Tekan tombol hijau untuk mengirim pesanan ke WhatsApp admin.</li><li>Datang ke toko dan sebutkan kode pesanan.</li></ol>`;
@@ -1027,34 +1057,72 @@ function showPayment(o){
     <div class="amount"><b>${rp(o.total)}</b><span>${amountNote}</span>${copyAmt}</div>
     ${o.stampText ? `<div class="note ok"><b>Promo stempel:</b> pesanan ini mendapat ${o.stampText}. Stempel dicatat admin setelah pembayaran dikonfirmasi.</div>` : ""}
     ${mid}
+    ${proofOn ? `<div class="proof" id="proofBox">
+      <h4>Kirim bukti pembayaran</h4>
+      <p>Setelah membayar, unggah tangkapan layar atau foto bukti pembayaran di sini. Tidak perlu dikirim lewat WhatsApp.</p>
+      <label class="filebtn" id="proofPick" for="proofFile">Pilih foto bukti</label>
+      <input type="file" id="proofFile" accept="image/*" hidden>
+      <div class="pprev" id="proofPrevBox" hidden><img id="proofPrev" alt="Pratinjau bukti pembayaran"></div>
+      <button class="btn big" id="proofSend" disabled>Kirim bukti pembayaran</button>
+      <p class="err" id="proofErr" role="alert"></p>
+    </div>
+    <div class="note ok" id="proofDone" hidden><b>Bukti pembayaran sudah terkirim.</b> Admin akan memeriksa dan memproses pesananmu.${o.stampText ? " Stempel dicatat setelah pembayaran dikonfirmasi." : ""}</div>` : ""}
     <div class="note ok" id="stampStatus" hidden></div>
     <div class="note" id="sentNote" hidden>Pesanan sudah dikirim dan keranjang sudah dikosongkan. Kalau WhatsApp belum terbuka, tekan tombol hijau sekali lagi.</div>
-    <button class="btn wa big" id="sendWa">${o.pay !== "cash" ? "Saya sudah bayar, kirim bukti ke WhatsApp" : "Kirim pesanan ke WhatsApp"}</button>
+    <button class="btn ${proofOn ? "ghost" : "wa big"}" id="sendWa">${proofOn ? "Kirim pesanan lewat WhatsApp saja" : o.pay !== "cash" ? "Saya sudah bayar, kirim bukti ke WhatsApp" : "Kirim pesanan ke WhatsApp"}</button>
     <button class="btn ghost" id="dlgDone">Selesai dan kosongkan pesanan</button>
     <button class="btn ghost" id="dlgClose">Kembali ke pesanan</button>
     ${o.pay !== "cash" ? `<small style="color:var(--muted)">Pesanan diproses setelah admin menerima bukti pembayaran dan memastikan dana masuk.</small>` : ""}`;
   $$("[data-copy]", body).forEach(b => { b.onclick = () => copyText(b.dataset.copy, b); });
   let sent = false;
+  const markSent = () => {   // pesanan sudah terkirim (lewat bukti di web atau WhatsApp): kosongkan keranjang agar order berikutnya mulai dari nol
+    if (sent) return; sent = true;
+    cart = {}; save(); $("#cNote").value = "";
+    refresh(); renderCatalog();
+    $("#dlgDone").hidden = true; $("#dlgClose").textContent = "Tutup";
+  };
   $("#sendWa").onclick = () => {
     openWA(o);
     if (sent) return;
-    // Setelah pesanan terkirim: kosongkan keranjang otomatis supaya order berikutnya mulai dari nol
-    sent = true;
-    cart = {}; save();
-    $("#cNote").value = "";
-    refresh(); renderCatalog();
+    markSent();
     $("#sentNote").hidden = false;
-    if (STAMP_ON && o.stampText && o.phone) {   // catat pesanan ke sistem stempel; admin yang mengonfirmasi setelah pembayaran masuk
+    $("#sendWa").textContent = "Kirim ulang ke WhatsApp";
+    if (STAMP_ON && o.stampText && o.phone && !o.proofSent) {   // catat pesanan ke sistem stempel; admin yang mengonfirmasi setelah pembayaran masuk
       const el = $("#stampStatus"); el.hidden = false; el.textContent = "Mencatat stempel ke sistem...";
       stampApi({ a: "order", code: o.code, phone: o.phone, name: o.name, total: o.total, sums: o.sums, pay: o.pay,
         items: o.items.map(i => `${i.name} x${i.qty}`).join("; ") })
         .then(r => { el.textContent = r.recorded ? "Stempel sudah tercatat. Stempel bertambah setelah admin mengonfirmasi pembayaran." : "Pesanan ini belum memenuhi syarat stempel."; })
         .catch(() => { el.textContent = "Stempel belum bisa tercatat otomatis (koneksi bermasalah). Admin akan mencatatnya manual dari pesan WhatsApp kamu."; });
     }
-    $("#sendWa").textContent = "Kirim ulang ke WhatsApp";
-    $("#dlgDone").hidden = true;
-    $("#dlgClose").textContent = "Tutup";
   };
+  if (proofOn) {
+    let pic = null;
+    const fileEl = $("#proofFile"), sendEl = $("#proofSend"), errEl = $("#proofErr");
+    fileEl.onchange = async () => {
+      errEl.textContent = ""; pic = null; sendEl.disabled = true; $("#proofPrevBox").hidden = true;
+      const f = fileEl.files[0]; if (!f) return;
+      try {
+        pic = await compressImage(f);
+        $("#proofPrev").src = pic.dataUrl; $("#proofPrevBox").hidden = false;
+        sendEl.disabled = false; $("#proofPick").textContent = "Ganti foto bukti";
+      } catch (e) { errEl.textContent = e.message; }
+    };
+    sendEl.onclick = async () => {
+      if (!pic) return;
+      errEl.textContent = ""; sendEl.disabled = true; sendEl.textContent = "Mengirim bukti...";
+      try {
+        await stampApi({ a: "proof", code: o.code, name: o.name, phone: o.phone || "", total: o.total, pay: o.pay, sums: o.sums,
+          items: o.items.map(i => `${i.name} x${i.qty}`).join("; "), data: pic.base64 }, 90000);
+        o.proofSent = true; markSent();
+        $("#proofBox").hidden = true; $("#proofDone").hidden = false;
+        $("#sendWa").textContent = "Kabari admin lewat WhatsApp (opsional)";
+      } catch (e) {
+        errEl.textContent = e.name === "AbortError" ? "Pengiriman terlalu lama. Cek koneksi lalu coba lagi."
+          : e.message === "Failed to fetch" ? "Tidak bisa terhubung ke server. Cek koneksi lalu coba lagi." : e.message;
+        sendEl.disabled = false; sendEl.textContent = "Kirim bukti pembayaran";
+      }
+    };
+  }
   $("#dlgClose").onclick = () => $("#dlg").close();
   $("#dlgDone").onclick = () => { cart = {}; save(); $("#dlg").close(); refresh(); renderCatalog(); };
   $("#dlg").showModal();
